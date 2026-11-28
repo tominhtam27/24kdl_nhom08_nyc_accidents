@@ -22,3 +22,28 @@ Bang sau lam sach, moi dong la mot vu tai nan da ghep voi thoi tiet theo gio.
 | tuyet | float64 | Luong tuyet trong gio | cm |
 | toc_do_gio | float64 | Toc do gio | km/h, TODO xac nhan |
 | do_che_phu_may | float64 | Do che phu may | % |
+
+## Chữ ký 6 hàm công khai
+
+Các mô-đun của nhóm sử dụng sáu hàm dưới đây theo mục 5.2 của đề.
+
+```python
+from pathlib import Path
+import pandas as pd
+
+# nap.py
+def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame: ...
+
+# lam_sach.py
+def lam_sach(df: pd.DataFrame) -> pd.DataFrame: ...
+
+def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]: ...
+
+# phan_tich.py
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame: ...
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]: ...
+
+# bieu_do.py
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]: ...
+```
