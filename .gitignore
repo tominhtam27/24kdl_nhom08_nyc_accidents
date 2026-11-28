@@ -1,0 +1,10 @@
+data/
+.venv/
+__pycache__/
+ket_qua/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
