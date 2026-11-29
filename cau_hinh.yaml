@@ -1,0 +1,75 @@
+# Đường dẫn tính từ thư mục gốc dự án.
+seed: 42
+duong_dan:
+  raw: data/raw
+  external: data/external
+  interim: data/interim
+  processed: data/processed
+  ket_qua: ket_qua
+
+# Tên tệp bên trong raw hoặc bên trong thư mục mẫu truyền cho nap_du_lieu.
+nguon_du_lieu:
+  tai_nan: traffic_accidents.csv
+  thoi_tiet: thoi_tiet_nyc_hourly.json
+
+nap:
+  cot_quan: BOROUGH
+  cot_ngay: CRASH DATE
+  cot_gio: CRASH TIME
+
+thoi_tiet:
+  api_url: https://archive-api.open-meteo.com/v1/archive
+  mui_gio: America/New_York
+  bien_theo_gio: [weather_code, temperature_2m, precipitation, rain, snowfall, wind_speed_10m, cloud_cover]
+  diem_do:
+    MANHATTAN: {vi_do: 40.7831, kinh_do: -73.9712}
+    BROOKLYN: {vi_do: 40.6782, kinh_do: -73.9442}
+    QUEENS: {vi_do: 40.7282, kinh_do: -73.7949}
+    BRONX: {vi_do: 40.8448, kinh_do: -73.8648}
+    STATEN ISLAND: {vi_do: 40.5795, kinh_do: -74.1502}
+  pham_vi:
+    tu_ngay: '2012-07-01'
+    den_ngay: '2026-10-27'
+  goi_api:
+    so_lan_thu: 4
+    timeout_giay: 45
+    cho_429_giay: 60
+    cho_toi_da_giay: 900
+    nghi_giua_nam_giay: 0.3
+
+# Các quy tắc dưới đây là giao diện cấu hình cho lam_sach.py của B.
+phan_loai_thoi_tiet:
+  cot_mua_mm_trong_gio: luong_mua
+  cot_tuyet_cm_trong_gio: tuyet
+  cot_thoi_gian: gio_utc
+  cot_ket_qua: nhom_thoi_tiet
+  thu_tu: [Tuyet_Bang, Mua_lon, Mua_vua, Mua_nhe, Sau_mua, Kho_rao]
+  nhan_khi_thieu_can_cu: KHONG_XAC_DINH
+  # Lấy nhóm đầu tiên thỏa điều kiện. Chỉ xét mưa nếu tuyết bằng 0.
+  tuyet_bang: {tuyet_lon_hon_cm: 0}
+  mua_lon: {mua_lon_hon_mm: 7.5}
+  mua_vua: {mua_lon_hon_mm: 2.5}
+  mua_nhe: {mua_lon_hon_mm: 0}
+  gia_tri_am_la_thieu: true
+  sau_mua:
+    # Hiện tại mưa = tuyết = 0; trong cửa sổ trước có ít nhất một giờ mưa/tuyết.
+    so_gio_nhin_lai: 1
+    tinh_ca_tuyet: true
+    cung_nguon_thoi_tiet: true
+  kho_rao:
+    # Nếu chưa chứng minh được toàn bộ cửa sổ khô: KHONG_XAC_DINH.
+    yeu_cau_du_lich_su_kho: true
+
+xu_ly_quan:
+  cot_quan: borough
+  cot_toa_do: [vi_do, kinh_do]
+  giu_quan_hop_le_khi_thieu_toa_do: true
+  suy_quan_tu_toa_do_khi_thieu_quan: true
+  nhan_khi_khong_xac_dinh_duoc: KHONG_XAC_DINH
+  thoi_tiet_cho_quan_khong_xac_dinh:
+    nhan_nguon: TRUNG_BINH_NYC
+    cot_gio: gio_utc
+    # Chỉ lấy trung bình theo cùng giờ cho biến số, trước khi phân loại.
+    cac_quan: [MANHATTAN, BROOKLYN, QUEENS, BRONX, "STATEN ISLAND"]
+    cot_lay_trung_binh: [nhiet_do, luong_mua, tuyet, toc_do_gio, do_che_phu_may]
+    so_quan_hop_le_toi_thieu_moi_bien: 5
