@@ -17,6 +17,18 @@ class ThieuCotError(LoiDuAnError):
     """Bang du lieu thieu mot hoac nhieu cot bat buoc."""
 
 
+class BangRongError(LoiNapDuLieuError):
+    """Nguồn tồn tại nhưng không chứa bản ghi."""
+
+
+class CotToanThieuError(LoiDuAnError):
+    """Một cột trong bảng chỉ chứa giá trị thiếu."""
+
+
+class CauHinhError(LoiDuAnError):
+    """Tệp cấu hình thiếu khóa hoặc có giá trị không hợp lệ."""
+
+
 class NguonDuLieu(ABC):
     """Lop truu tuong dinh nghia giao dien chung cho cac bo nap du lieu.
 
@@ -30,7 +42,7 @@ class NguonDuLieu(ABC):
     @property
     def kich_thuoc_mb(self) -> float:
         """Tra ve dung luong tep tinh bang Megabyte (MB)."""
-        if not self.duong_dan.exists():
+        if not self.duong_dan.is_file():
             return 0.0
         return round(self.duong_dan.stat().st_size / (1024 * 1024), 2)
 
@@ -40,12 +52,12 @@ class NguonDuLieu(ABC):
         Ngoai le:
             LoiNapDuLieuError: Khi tep khong ton tai hoac dung luong bang 0.
         """
-        if not self.duong_dan.exists():
+        if not self.duong_dan.is_file():
             raise LoiNapDuLieuError(
                 f"Khong tim thay tep du lieu: {self.duong_dan}"
             )
         if self.duong_dan.stat().st_size == 0:
-            raise LoiNapDuLieuError(
+            raise BangRongError(
                 f"Tep du lieu bi rong (0 byte): {self.duong_dan}"
             )
 
