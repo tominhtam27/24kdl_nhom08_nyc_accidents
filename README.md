@@ -2,7 +2,7 @@
 
 ## Cau hoi phan tich
 
-Tại 5 quận của New York City, số vụ tai nạn trên 100 quận–giờ và tỷ lệ vụ có người bị thương hoặc tử vong thay đổi thế nào theo cường độ mưa và tuyết? Nhóm so sánh hai giai đoạn trước và từ năm 2020, đồng thời xem xét chênh lệch giữa giờ có mưa hoặc tuyết và giờ khô ráo vào ban ngày (08:00–16:00) và chiều tối đến sáng (17:00–07:00).
+Số vụ tai nạn mỗi giờ ở NYC (2012–2026) trong giờ mưa nhẹ, mưa vừa–lớn và tuyết cao hơn (hoặc thấp hơn) bao nhiêu phần trăm so với giờ khô cùng năm, mùa, loại ngày và khung giờ; và mức chênh này khác nhau thế nào giữa ban ngày (08:00–16:00) và chiều tối–đêm (17:00–07:00), ngày thường và cuối tuần?
 
 ## Nguon du lieu
 
