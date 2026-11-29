@@ -13,7 +13,7 @@ Bộ dữ liệu nhóm đã kiểm tra bao phủ từ 01/07/2012 đến 27/10/20
 | Tai nạn giao thông NYC, bản CSV nhóm lấy từ Hugging Face | `data/raw/traffic_accidents.csv` | 2.301.644 |
 | Thời tiết theo giờ của 5 quận, Open-Meteo Historical Weather API | `data/raw/thoi_tiet_nyc_hourly.json` | 627.840 |
 
-**Thư mục tải hai tệp của nhóm:** **[ĐIỀN LINK DRIVE NHÓM TẠI ĐÂY]**.
+**Thư mục tải hai tệp của nhóm:** **[https://drive.google.com/drive/folders/1TzViYZq862PsWG7_atoi7QqYf-_zFkL7?usp=sharing]**.
 
 Mỗi thành viên tải cả hai tệp, giữ nguyên tên và đặt vào `data/raw/` của bản repo trên máy mình. Git bỏ qua `data/` theo yêu cầu của đề. Các tệp trong `raw/` là đầu vào chỉ đọc của quy trình phân tích.
 
