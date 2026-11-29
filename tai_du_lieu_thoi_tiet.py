@@ -8,6 +8,7 @@ import pandas as pd
 THU_MUC_GOC = Path(__file__).resolve().parent
 sys.path.insert(0, str(THU_MUC_GOC / "src"))
 
+from nyc_tai_nan.lop_co_so import LoiNapDuLieuError, ThieuCotError  # noqa: E402
 from nyc_tai_nan.nap import NapApiThoiTietHourlyNYC, NapTepCsv, nap_du_lieu  # noqa: E402
 
 logging.basicConfig(
@@ -31,7 +32,7 @@ def main() -> None:
         None,
     )
     if cot_ngay is None:
-        raise KeyError("Khong tim thay cot CRASH DATE trong tep CSV tai nan.")
+        raise ThieuCotError("Khong tim thay cot CRASH DATE trong tep CSV tai nan.")
 
     ngay_hop_le = pd.to_datetime(
         df_tn[cot_ngay], format="%m/%d/%Y", errors="coerce"
@@ -42,7 +43,7 @@ def main() -> None:
     ]
 
     if ngay_hop_le.empty:
-        raise ValueError("CSV khong co ngay tai nan hop le trong khoang da chon.")
+        raise LoiNapDuLieuError("CSV khong co ngay tai nan hop le trong khoang da chon.")
 
     tu_ngay = ngay_hop_le.min().strftime("%Y-%m-%d")
     den_ngay = ngay_hop_le.max().strftime("%Y-%m-%d")
