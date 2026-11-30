@@ -898,9 +898,6 @@ def tao_file_thoi_tiet():
         "data": du_lieu
     }
 
-    thu_muc_mau = Path("tests") / "du_lieu_mau"
-    thu_muc_mau.mkdir(parents=True, exist_ok=True)
-
     file_ra = THU_MUC_MAU / "thoi_tiet_mau.json"
 
     with open(file_ra, "w", encoding="utf-8") as f:
