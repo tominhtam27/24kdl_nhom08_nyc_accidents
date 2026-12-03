@@ -85,15 +85,25 @@ phan_loai_thoi_tiet:
     yeu_cau_du_lich_su_kho: true
 
 xu_ly_quan:
-  cot_quan: borough
-  cot_toa_do: [vi_do, kinh_do]
+  cot_quan: BOROUGH
+  cot_toa_do: [LATITUDE, LONGITUDE]
   giu_quan_hop_le_khi_thieu_toa_do: true
   suy_quan_tu_toa_do_khi_thieu_quan: true
   nhan_khi_khong_xac_dinh_duoc: KHONG_XAC_DINH
+
+  pham_vi_toa_do:
+    vi_do_min: 40.477373
+    vi_do_max: 40.917662
+    kinh_do_min: -74.258748
+    kinh_do_max: -73.700009
+
+  ranh_gioi_quan:
+    tep: borough_boundaries.geojson
+    cot_ten_quan: boroname
+
   thoi_tiet_cho_quan_khong_xac_dinh:
     nhan_nguon: TRUNG_BINH_NYC
     cot_gio: gio_utc
-    # Chỉ lấy trung bình theo cùng giờ cho biến số, trước khi phân loại.
     cac_quan: [MANHATTAN, BROOKLYN, QUEENS, BRONX, "STATEN ISLAND"]
     cot_lay_trung_binh: [nhiet_do, luong_mua, tuyet, toc_do_gio, do_che_phu_may]
     so_quan_hop_le_toi_thieu_moi_bien: 5
