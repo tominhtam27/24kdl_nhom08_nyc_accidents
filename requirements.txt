@@ -17,3 +17,6 @@ matplotlib>=3.8.0
 
 # Kiem thu chuong trinh
 pytest>=8.0.0
+
+# Xu ly du lieu khong gian va suy quan tu toa do
+geopandas==1.2.1
