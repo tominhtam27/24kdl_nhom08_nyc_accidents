@@ -1,4 +1,4 @@
-# Đường dẫn tính từ thư mục gốc dự án.
+# Đường dẫn được tính từ thư mục gốc của dự án.
 seed: 42
 duong_dan:
   raw: data/raw
@@ -7,24 +7,27 @@ duong_dan:
   processed: data/processed
   ket_qua: ket_qua
 
-# Tên tệp bên trong raw hoặc bên trong thư mục mẫu truyền cho nap_du_lieu.
+# Tên tệp nằm trong thư mục raw hoặc trong thư mục mẫu được truyền cho nap_du_lieu.
 nguon_du_lieu:
   tai_nan: traffic_accidents.csv
   thoi_tiet: thoi_tiet_nyc_utc_v2.json
 
 nap:
+  # Tên cột gốc trong CSV tai nạn (giữ nguyên theo nguồn dữ liệu).
   cot_quan: BOROUGH
   cot_ngay: CRASH DATE
   cot_gio: CRASH TIME
+  cot_vi_do: LATITUDE
+  cot_kinh_do: LONGITUDE
 
 
 thoi_tiet:
   api_url: https://archive-api.open-meteo.com/v1/archive
 
-  # Tuong thich voi bo kiem tra cau_hinh.py 
+  # Tương thích với bộ kiểm tra cau_hinh.py.
   mui_gio: UTC
 
-  # Cau hinh moi
+  # Cấu hình múi giờ và định dạng thời gian của API.
   mui_gio_api: UTC
   dinh_dang_thoi_gian: unixtime
   mui_gio_phan_tich: America/New_York
@@ -61,7 +64,6 @@ thoi_tiet:
     nghi_giua_nam_giay: 0.3
 
 
-# Các quy tắc dưới đây là giao diện cấu hình cho lam_sach.py của B.
 phan_loai_thoi_tiet:
   cot_mua_mm_trong_gio: luong_mua
   cot_tuyet_cm_trong_gio: tuyet
@@ -69,24 +71,26 @@ phan_loai_thoi_tiet:
   cot_ket_qua: nhom_thoi_tiet
   thu_tu: [Tuyet_Bang, Mua_lon, Mua_vua, Mua_nhe, Sau_mua, Kho_rao]
   nhan_khi_thieu_can_cu: KHONG_XAC_DINH
-  # Lấy nhóm đầu tiên thỏa điều kiện. Chỉ xét mưa nếu tuyết bằng 0.
+  # Lấy nhóm đầu tiên thỏa mãn điều kiện. Chỉ xét mưa khi lượng tuyết bằng 0.
   tuyet_bang: {tuyet_lon_hon_cm: 0}
   mua_lon: {mua_lon_hon_mm: 7.5}
   mua_vua: {mua_lon_hon_mm: 2.5}
   mua_nhe: {mua_lon_hon_mm: 0}
   gia_tri_am_la_thieu: true
   sau_mua:
-    # Hiện tại mưa = tuyết = 0; trong cửa sổ trước có ít nhất một giờ mưa/tuyết.
+    # Điều kiện sau mưa: giờ hiện tại không có mưa hoặc tuyết,
+    # nhưng trong khoảng thời gian quan sát trước đó có ít nhất một giờ ghi nhận mưa hoặc tuyết.
     so_gio_nhin_lai: 1
     tinh_ca_tuyet: true
     cung_nguon_thoi_tiet: true
   kho_rao:
-    # Nếu chưa chứng minh được toàn bộ cửa sổ khô: KHONG_XAC_DINH.
+    # Nếu không đủ dữ liệu để xác nhận toàn bộ khoảng thời gian trước đó không có mưa hoặc tuyết,
+    # phân loại là KHONG_XAC_DINH.
     yeu_cau_du_lich_su_kho: true
 
 xu_ly_quan:
-  cot_quan: BOROUGH
-  cot_toa_do: [LATITUDE, LONGITUDE]
+  cot_quan: quan
+  cot_toa_do: [vi_do, kinh_do]
   giu_quan_hop_le_khi_thieu_toa_do: true
   suy_quan_tu_toa_do_khi_thieu_quan: true
   nhan_khi_khong_xac_dinh_duoc: KHONG_XAC_DINH
@@ -108,14 +112,14 @@ xu_ly_quan:
     cot_lay_trung_binh: [nhiet_do, luong_mua, tuyet, toc_do_gio, do_che_phu_may]
     so_quan_hop_le_toi_thieu_moi_bien: 5
 
-phan_tich:             
+phan_tich:
   cot_so_vu: so_vu
-  nhom_goc: Kho_rao         # nhom so sanh (moc 0%)
-  nhom_bao_cao:           
+  nhom_goc: Kho_rao  # Nhóm so sánh (mốc 0%).
+  nhom_bao_cao:
     Mua_nhe: [Mua_nhe]
     Mua_vua_lon: [Mua_vua, Mua_lon]
     Tuyet: [Tuyet_Bang]
-  khung_gio:           
+  khung_gio:
     ban_ngay: {tu_gio: 8, den_gio: 16}
     chieu_toi_dem: {tu_gio: 17, den_gio: 7}
   mua:
@@ -123,13 +127,13 @@ phan_tich:
     xuan: [3, 4, 5]
     he: [6, 7, 8]
     thu: [9, 10, 11]
-  cuoi_tuan: [5, 6]         # thu_trong_tuan: 0 = Thu Hai
+  cuoi_tuan: [5, 6]  # thu_trong_tuan: 0 = Thứ Hai.
   so_gio_toi_thieu_moi_o: 24
 
 bieu_do:
   dpi: 150
 
-  kich_thuoc:               # inch: [rong, cao]
+  kich_thuoc:  # Đơn vị inch: [rộng, cao].
     chenh_lech_thoi_tiet: [10, 6]
     theo_khung_gio: [12, 6]
     theo_loai_ngay: [12, 6]
@@ -147,15 +151,15 @@ bieu_do:
     theo_loai_ngay: "Chênh lệch theo loại ngày so với giờ khô"
     so_gio_quan_sat: "Số giờ quan sát đủ điều kiện so sánh theo thời tiết"
 
-  thu_tu_nhom: [Mua_nhe, Mua_vua_lon, Tuyet] 
+  thu_tu_nhom: [Mua_nhe, Mua_vua_lon, Tuyet]
 
-  mau:                      # moi nhom mot mau co dinh cho ca bon hinh
+  mau:  # Mỗi nhóm có một màu cố định cho cả bốn hình.
     Mua_nhe: "#43AA8B"
     Mua_vua_lon: "#457B9D"
     Tuyet: "#8B7DBB"
     Kho_rao: "#E9C46A"
 
-  nhan:                     # nhan hien thi cho gia tri trong bang
+  nhan:  # Nhãn hiển thị cho các giá trị trong bảng.
     Mua_nhe: "Mưa nhẹ"
     Mua_vua_lon: "Mưa vừa–lớn"
     Tuyet: "Tuyết"
@@ -165,7 +169,7 @@ bieu_do:
     ngay_thuong: "Ngày thường"
     cuoi_tuan: "Cuối tuần"
 
-  nhan_truc:                # don vi phai khop luoc do bang sau lam sach
+  nhan_truc:  # Đơn vị phải khớp với lược đồ bảng sau làm sạch.
     nhom_thoi_tiet: "Nhóm thời tiết"
     khung_gio: "Khung giờ"
     loai_ngay: "Loại ngày"
@@ -173,7 +177,7 @@ bieu_do:
     so_gio: "Số quận-giờ quan sát"
     moc_gio_kho: "Mốc giờ khô (0%)"
 
-  phong_cach:               # bang mau cho cac thanh phan trinh bay cua bieu do
+  phong_cach:  # Bảng màu cho các thành phần trình bày của biểu đồ.
     nen: "#FFFFFF"
     tieu_de: "#1E293B"
     chu: "#334155"

@@ -1,5 +1,4 @@
 
-"""Doc cau hinh tai goc du an va kiem tra cac tham so cua phan A."""
 
 from __future__ import annotations
 
@@ -129,8 +128,23 @@ class CauHinh:
                 )
 
         # 4. Kiem tra ten cot du lieu tai nan
-        for cot in ("cot_quan", "cot_ngay", "cot_gio"):
+        for cot in (
+            "cot_quan",
+            "cot_ngay",
+            "cot_gio",
+            "cot_vi_do",
+            "cot_kinh_do",
+        ):
             self._chuoi(f"nap.{cot}")
+
+        # Ten cot noi bo sau buoc chuan hoa trong lam_sach.py
+        if self._chuoi("xu_ly_quan.cot_quan") != "quan":
+            raise CauHinhError("xu_ly_quan.cot_quan: phai la quan")
+        cot_toa_do = self._lay("xu_ly_quan.cot_toa_do")
+        if cot_toa_do != ["vi_do", "kinh_do"]:
+            raise CauHinhError(
+                "xu_ly_quan.cot_toa_do: phai la [vi_do, kinh_do]"
+            )
 
         # 5. Kiem tra cau hinh mui gio va dinh dang thoi gian
         mui_gio = self._chuoi("thoi_tiet.mui_gio")
