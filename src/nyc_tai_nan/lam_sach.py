@@ -9,6 +9,8 @@ import pandas as pd
 from .cau_hinh import CauHinh
 from .lop_co_so import BangRongError, CauHinhError, CotToanThieuError, ThieuCotError
 
+logger = logging.getLogger(__name__)
+
 
 class LamSachCoSo:
     """Dung chung cau hinh va bo dem cac thao tac lam sach."""
@@ -97,9 +99,9 @@ class LamSachTaiNan(LamSachCoSo):
         df["gio_utc"] = self._utc(thoi_gian)
         sai = ngay.notna() & gio.notna() & df["gio_utc"].isna()
         self.thong_ke_xu_ly["kieu_sai"] += int(sai.sum())
-        logging.info("Tai nan: %d cap ngay gio khong hop le", int(sai.sum()))
+        logger.info("Tai nan: %d cap ngay gio khong hop le", int(sai.sum()))
         thieu_ngay_gio = ngay.isna() | gio.isna()
-        logging.info("Tai nan: %d dong thieu ngay hoac gio", int(thieu_ngay_gio.sum()))
+        logger.info("Tai nan: %d dong thieu ngay hoac gio", int(thieu_ngay_gio.sum()))
 
     def _quan(self, df: pd.DataFrame) -> None:
         """Chuan hoa quan va dem moi o thay doi mot lan."""
@@ -128,7 +130,7 @@ class LamSachTaiNan(LamSachCoSo):
             sai = gia_tri_so.notna() & ~trong_pham_vi
             self._dem_sai_mien(df[cot], sai)
             df[cot] = gia_tri_so.mask(sai)
-            logging.info("Tai nan: %s ngoai pham vi=%d", cot, int(sai.sum()))
+            logger.info("Tai nan: %s ngoai pham vi=%d", cot, int(sai.sum()))
         df["thieu_toa_do"] = df[[cot_vi_do, cot_kinh_do]].isna().any(axis=1)
         if "LOCATION" in df:
             df.loc[df["thieu_toa_do"], "LOCATION"] = pd.NA
@@ -182,7 +184,7 @@ class LamSachTaiNan(LamSachCoSo):
         df["quan_suy_tu_toa_do"] = da_suy
         so_suy = int(da_suy.sum())
         self.thong_ke_xu_ly["gia_tri_thieu"] += so_suy
-        logging.info("Tai nan: suy quan=%d, con thieu=%d", so_suy, df[cot_quan].isna().sum())
+        logger.info("Tai nan: suy quan=%d, con thieu=%d", so_suy, df[cot_quan].isna().sum())
 
     def _thuong_vong(self, df: pd.DataFrame) -> None:
         for ten_cot in df.columns:
@@ -206,7 +208,7 @@ class LamSachTaiNan(LamSachCoSo):
             df[cot_tong] = df[cot_tong].fillna(tong)
             df[f"sai_lech_so_nguoi_{ten}"] = sai.fillna(False)
             self.thong_ke_xu_ly["gia_tri_thieu"] += int(thieu.sum())
-            logging.info("%s: khoi phuc=%d, sai lech=%d", ten, thieu.sum(), sai.sum())
+            logger.info("%s: khoi phuc=%d, sai lech=%d", ten, thieu.sum(), sai.sum())
 
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
         """Lam sach tai nan.
@@ -219,7 +221,7 @@ class LamSachTaiNan(LamSachCoSo):
             ThieuCotError, BangRongError, CotToanThieuError.
         """
         self._dat_lai_thong_ke()
-        logging.info("Tai nan: bat dau, vao=%d", len(df))
+        logger.info("Tai nan: bat dau, vao=%d", len(df))
         bang_sach = self._chuan_bi(df)
         self._thoi_gian(bang_sach)
         self._quan(bang_sach)
@@ -228,7 +230,7 @@ class LamSachTaiNan(LamSachCoSo):
         self._thuong_vong(bang_sach)
         self._kiem_tra_tong(bang_sach)
         self._danh_muc_tai_nan(bang_sach)
-        logging.info("Tai nan: ra=%d, loai trung=%d", len(bang_sach), len(df)-len(bang_sach))
+        logger.info("Tai nan: ra=%d, loai trung=%d", len(bang_sach), len(df)-len(bang_sach))
         return bang_sach
 
     def _danh_muc_tai_nan(self, bang_sach: pd.DataFrame) -> None:
@@ -272,20 +274,6 @@ class LamSachThoiTiet(LamSachCoSo):
                                   "rain": "luong_mua", "snowfall": "tuyet",
                                   "wind_speed_10m": "toc_do_gio",
                                   "cloud_cover": "do_che_phu_may"})
-
-    def _trung_binh(self, df: pd.DataFrame) -> pd.DataFrame:
-        cau_hinh = self.cau_hinh["xu_ly_quan.thoi_tiet_cho_quan_khong_xac_dinh"]
-        ten_cot = cau_hinh["cot_lay_trung_binh"]
-        toi_thieu = cau_hinh["so_quan_hop_le_toi_thieu_moi_bien"]
-        if type(toi_thieu) is not int or not 1 <= toi_thieu <= len(self.cau_hinh["thoi_tiet.diem_do"]):
-            raise CauHinhError("So quan hop le toi thieu khong hop le")
-        nhom = df.groupby("gio_utc")[ten_cot]
-        trung_binh = nhom.mean()
-        du_quan = nhom.count() >= toi_thieu
-        trung_binh = trung_binh.where(du_quan)
-        trung_binh = trung_binh.reset_index()
-        trung_binh["borough"] = cau_hinh["nhan_nguon"]
-        return pd.concat([df, trung_binh], ignore_index=True)
 
     def _lich_su(self, df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
         cau_hinh = self.cau_hinh["phan_loai_thoi_tiet"]
@@ -357,12 +345,12 @@ class LamSachThoiTiet(LamSachCoSo):
         Tham so:
             df: bang Open-Meteo theo gio.
         Tra ve:
-            Bang sach gom cac quan va trung binh NYC.
+            Bang sach gom lich thoi tiet cua nam quan NYC.
         Ngoai le:
             ThieuCotError, BangRongError, CotToanThieuError.
         """
         self._dat_lai_thong_ke()
-        logging.info("Thoi tiet: bat dau, vao=%d", len(df))
+        logger.info("Thoi tiet: bat dau, vao=%d", len(df))
         ten_cot = ["time", "quan_chuan", *self.cau_hinh["thoi_tiet.bien_theo_gio"]]
         self._kiem_tra(df, ten_cot)
         bang_sach = self._doi_ten(self._bo_trung(df))
@@ -370,10 +358,8 @@ class LamSachThoiTiet(LamSachCoSo):
         self._gio_thoi_tiet(bang_sach)
         self._kiem_tra_so(bang_sach)
         bang_sach = self._loc_thoi_tiet(bang_sach)
-        so_dong_sach = len(bang_sach)
-        bang_sach = self._trung_binh(bang_sach)
-        logging.info("Thoi tiet: loai=%d, bo sung=%d, ra=%d",
-                     len(df) - so_dong_sach, len(bang_sach) - so_dong_sach, len(bang_sach))
+        logger.info("Thoi tiet: loai=%d, ra=%d",
+                     len(df) - len(bang_sach), len(bang_sach))
         return self._phan_loai(bang_sach)
 
     def _gio_thoi_tiet(self, bang_sach: pd.DataFrame) -> None:
@@ -405,7 +391,7 @@ class LamSachThoiTiet(LamSachCoSo):
         dung_gio = bang_sach["gio_utc"].notna()
         dung_quan = bang_sach["borough"].isin(self.cau_hinh["thoi_tiet.diem_do"])
         hop_le = dung_gio & dung_quan
-        logging.info("Thoi tiet: loai khoa khong hop le=%d", int((~hop_le).sum()))
+        logger.info("Thoi tiet: loai khoa khong hop le=%d", int((~hop_le).sum()))
         bang_sach = bang_sach.loc[hop_le]
         bang_sach = self._bo_trung(bang_sach, ["borough", "gio_utc"])
         if bang_sach.empty:
@@ -421,11 +407,10 @@ class GhepDuLieu:
         self.cau_hinh = cau_hinh
 
     def _nguon_thoi_tiet(self, df: pd.DataFrame) -> pd.Series:
-        """Dung quan da lam sach, neu thieu thi lay trung binh NYC."""
+        """Dung quan hop le, de thieu neu khong xac dinh duoc quan."""
         cau_hinh = self.cau_hinh["xu_ly_quan"]
         quan = df[cau_hinh["cot_quan"]]
-        trung_binh = cau_hinh["thoi_tiet_cho_quan_khong_xac_dinh"]["nhan_nguon"]
-        return quan.where(quan.isin(self.cau_hinh["thoi_tiet.diem_do"]), trung_binh)
+        return quan.where(quan.isin(self.cau_hinh["thoi_tiet.diem_do"]))
 
     def xu_ly(self, tai_nan: pd.DataFrame, thoi_tiet: pd.DataFrame) -> pd.DataFrame:
         """Ghep theo quan va gio UTC, khong loai tai nan.
@@ -445,7 +430,7 @@ class GhepDuLieu:
         ten_cot = self.cau_hinh["phan_loai_thoi_tiet.cot_ket_qua"]
         bang_sach[ten_cot] = bang_sach[ten_cot].fillna(
             self.cau_hinh["phan_loai_thoi_tiet.nhan_khi_thieu_can_cu"])
-        logging.info("Ghep: %d dong khong khop", int(bang_sach["_merge"].eq("left_only").sum()))
+        logger.info("Ghep: %d dong khong khop", int(bang_sach["_merge"].eq("left_only").sum()))
         return bang_sach
 
 
@@ -542,7 +527,7 @@ class TaoBangPhanTich:
         cac_cot = ["so_vu", "so_nguoi_bi_thuong", "so_nguoi_tu_vong"]
         bang.loc[khong_vu, cac_cot] = 0
         bang[cac_cot] = bang[cac_cot].astype("Int64")
-        logging.info("Phan tich: bo sung %d quan-gio khong co vu ghi nhan", khong_vu.sum())
+        logger.info("Phan tich: bo sung %d quan-gio khong co vu ghi nhan", khong_vu.sum())
         return bang.drop(columns="_merge")
 
     def _kiem_tra_cot(self, df: pd.DataFrame, cac_cot: list[str]) -> None:
@@ -557,7 +542,7 @@ class TaoBangPhanTich:
             df: bang tai nan da ghep voi thoi tiet.
             thoi_tiet: lich thoi tiet sach day du.
         Tra ve:
-            Bang tong hop 10 cot, gom ca quan - gio khong co vu ghi nhan.
+            Bang tong hop 11 cot, gom ca quan - gio khong co vu ghi nhan.
         Ngoai le:
             BangRongError, ThieuCotError, CauHinhError.
         """
@@ -572,10 +557,10 @@ class TaoBangPhanTich:
         cac_cot = ["gio_utc", "gio_local", self.cot_quan, "nam", "mua", "loai_ngay",
                    "khung_gio", "nhom_thoi_tiet", "so_vu", "so_nguoi_bi_thuong",
                    "so_nguoi_tu_vong"]
-        logging.info("Phan tich: vao=%d, loai=%d, ra=%d", len(df),
+        logger.info("Phan tich: vao=%d, loai=%d, ra=%d", len(df),
                      len(df) - int(bang["so_vu"].sum()), len(bang))
         return (ket_qua[cac_cot].sort_values(["gio_utc", self.cot_quan])
-                .drop(columns=self.cot_quan).reset_index(drop=True))
+                .reset_index(drop=True))
 
 
 class LamSachDuLieu:
@@ -638,7 +623,7 @@ class LamSachDuLieu:
         else:
             bang_sach = self.tai_nan.xu_ly(df)
         bang_sach.attrs["thong_ke_lam_sach"] = self._tong_thong_ke()
-        logging.info("Lam sach: %s", bang_sach.attrs["thong_ke_lam_sach"])
+        logger.info("Lam sach: %s", bang_sach.attrs["thong_ke_lam_sach"])
         return bang_sach
 
     def _tong_thong_ke(self) -> dict[str, int]:
