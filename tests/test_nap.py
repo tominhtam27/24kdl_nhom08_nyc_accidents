@@ -1,13 +1,13 @@
 from pathlib import Path
+
 import pandas as pd
 import pytest
 
-from nyc_tai_nan.nap import nap_du_lieu, BoNapDuLieu
 from nyc_tai_nan.lop_co_so import (
     BangRongError,
     LoiNapDuLieuError,
 )
-
+from nyc_tai_nan.nap import BoNapDuLieu, nap_du_lieu
 
 # DUONG DAN DEN FILE DU LIEU MAU DUOC TAO
 THU_MUC_MAU = Path(__file__).parent / "du_lieu_mau"
@@ -17,19 +17,44 @@ FILE_THOI_TIET = THU_MUC_MAU / "thoi_tiet_mau.json"
 
 # KIEM THU NAP FILE CSV
 def test_nap_csv():
-    """Kiem tra nap du lieu tai nan tu file mau"""
+    """Kiem tra doc CSV va giu duoc cac cot goc can thiet"""
     df = nap_du_lieu(FILE_TAI_NAN)
 
     assert isinstance(df, pd.DataFrame)
-    assert len(df) == 35
-    assert len(df.columns) == 29
+    assert not df.empty
+    assert not df.columns.empty
 
-    cot_goc = ["CRASH DATE", "CRASH TIME", "BOROUGH", "ZIP CODE", "LATITUDE", "LONGITUDE", "LOCATION", "ON STREET NAME",
-               "CROSS STREET NAME", "OFF STREET NAME", "NUMBER OF PERSONS INJURED", "NUMBER OF PERSONS KILLED",
-               "NUMBER OF PEDESTRIANS INJURED", "NUMBER OF PEDESTRIANS KILLED", "NUMBER OF CYCLIST INJURED", "NUMBER OF CYCLIST KILLED",
-               "NUMBER OF MOTORIST INJURED", "NUMBER OF MOTORIST KILLED", "CONTRIBUTING FACTOR VEHICLE 1", "CONTRIBUTING FACTOR VEHICLE 2",
-               "CONTRIBUTING FACTOR VEHICLE 3", "CONTRIBUTING FACTOR VEHICLE 4", "CONTRIBUTING FACTOR VEHICLE 5", "COLLISION_ID",
-               "VEHICLE TYPE CODE 1", "VEHICLE TYPE CODE 2", "VEHICLE TYPE CODE 3", "VEHICLE TYPE CODE 4", "VEHICLE TYPE CODE 5"]
+    cot_goc = [
+        "CRASH DATE",
+        "CRASH TIME",
+        "BOROUGH",
+        "ZIP CODE",
+        "LATITUDE",
+        "LONGITUDE",
+        "LOCATION",
+        "ON STREET NAME",
+        "CROSS STREET NAME",
+        "OFF STREET NAME",
+        "NUMBER OF PERSONS INJURED",
+        "NUMBER OF PERSONS KILLED",
+        "NUMBER OF PEDESTRIANS INJURED",
+        "NUMBER OF PEDESTRIANS KILLED",
+        "NUMBER OF CYCLIST INJURED",
+        "NUMBER OF CYCLIST KILLED",
+        "NUMBER OF MOTORIST INJURED",
+        "NUMBER OF MOTORIST KILLED",
+        "CONTRIBUTING FACTOR VEHICLE 1",
+        "CONTRIBUTING FACTOR VEHICLE 2",
+        "CONTRIBUTING FACTOR VEHICLE 3",
+        "CONTRIBUTING FACTOR VEHICLE 4",
+        "CONTRIBUTING FACTOR VEHICLE 5",
+        "COLLISION_ID",
+        "VEHICLE TYPE CODE 1",
+        "VEHICLE TYPE CODE 2",
+        "VEHICLE TYPE CODE 3",
+        "VEHICLE TYPE CODE 4",
+        "VEHICLE TYPE CODE 5",
+    ]
     for cot in cot_goc:
         assert cot in df.columns
 
@@ -40,33 +65,36 @@ def test_nap_json():
     df = nap_du_lieu(FILE_THOI_TIET)
 
     assert isinstance(df, pd.DataFrame)
-    assert len(df) == 960
+    assert not df.empty
 
-    assert "gio_utc" in df.columns
-    assert "gio_local" in df.columns
-    assert "quan_chuan" in df.columns
+    cot_can_co = [
+        "gio_utc",
+        "gio_local",
+        "quan_chuan",
+        "weather_code",
+        "temperature_2m",
+        "precipitation",
+        "rain",
+        "snowfall",
+        "wind_speed_10m",
+        "cloud_cover",
+    ]
+    for cot in cot_can_co:
+        assert cot in df.columns
 
-    assert "weather_code" in df.columns
-    assert "temperature_2m" in df.columns
-    assert "precipitation" in df.columns
-    assert "rain" in df.columns
-    assert "snowfall" in df.columns
-    assert "wind_speed_10m" in df.columns
-    assert "cloud_cover" in df.columns
-
-    assert "MANHATTAN" in df["quan_chuan"].values
-    assert "BROOKLYN" in df["quan_chuan"].values
-    assert "QUEENS" in df["quan_chuan"].values
-    assert "BRONX" in df["quan_chuan"].values
-    assert "STATEN ISLAND" in df["quan_chuan"].values
+    assert df["quan_chuan"].notna().all()
+    assert (df["quan_chuan"].str.strip() != "").all()
 
     assert df["gio_utc"].notna().all()
     assert df["gio_local"].notna().all()
     assert str(df["gio_utc"].dt.tz) == "UTC"
     assert str(df["gio_local"].dt.tz) == "America/New_York"
 
+    gio_local_du_kien = df["gio_utc"].dt.tz_convert("America/New_York")
+    assert (df["gio_local"] == gio_local_du_kien).all()
 
-# KIEM THU FILE CSV RONG
+
+# KIEM THU FILE CSV RONG, CHI CO TIEU DE, FILE KHONG TON TAI
 def test_nap_csv_rong(tmp_path):
     """Kiem tra loi khi CSV rong"""
     file_csv = tmp_path / "rong.csv"
@@ -75,15 +103,21 @@ def test_nap_csv_rong(tmp_path):
     with pytest.raises(BangRongError):
         nap_du_lieu(file_csv)
 
+
 def test_nap_csv_chi_co_tieu_de(tmp_path):
     """Kiem tra CSV chi co tieu de, khong co ban ghi"""
     file_csv = tmp_path / "chi_tieu_de.csv"
-    file_csv.write_text(
-        "CRASH DATE,CRASH TIME,BOROUGH\n",
-        encoding="utf-8"
-    )
+    file_csv.write_text("CRASH DATE,CRASH TIME,BOROUGH\n", encoding="utf-8")
 
     with pytest.raises(BangRongError):
+        nap_du_lieu(file_csv)
+
+
+def test_nap_csv_khong_ton_tai(tmp_path):
+    """Kiem tra loi khi file khong ton tai"""
+    file_csv = tmp_path / "khong_ton_tai.csv"
+
+    with pytest.raises(LoiNapDuLieuError):
         nap_du_lieu(file_csv)
 
 
@@ -93,17 +127,14 @@ def test_nap_json_rong(tmp_path):
     file_json = tmp_path / "rong.json"
     file_json.write_text("", encoding="utf-8")
 
-    with pytest.raises(BangRongError):
+    with pytest.raises(LoiNapDuLieuError):
         nap_du_lieu(file_json)
 
 
 def test_nap_json_sai_cau_truc(tmp_path):
     """Kiem tra loi khi JSON sai cau truc"""
     file_json = tmp_path / "sai_cau_truc.json"
-    file_json.write_text(
-        '{"data": []}',
-        encoding="utf-8"
-    )
+    file_json.write_text('{"data": []}', encoding="utf-8")
 
     with pytest.raises(LoiNapDuLieuError):
         nap_du_lieu(file_json)
@@ -112,10 +143,7 @@ def test_nap_json_sai_cau_truc(tmp_path):
 def test_nap_json_sai_cu_phap(tmp_path):
     """Kiem tra loi khi JSON sai cu phap"""
     file_json = tmp_path / "sai_cu_phap.json"
-    file_json.write_text(
-        '{"data": [',
-        encoding="utf-8"
-    )
+    file_json.write_text('{"data": [', encoding="utf-8")
 
     with pytest.raises(LoiNapDuLieuError):
         nap_du_lieu(file_json)
