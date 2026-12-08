@@ -112,14 +112,17 @@ xu_ly_quan:
     cot_lay_trung_binh: [nhiet_do, luong_mua, tuyet, toc_do_gio, do_che_phu_may]
     so_quan_hop_le_toi_thieu_moi_bien: 5
 
-phan_tich:
+phan_tich:    
+  # Don vi quan sat la quan-gio: moi dong trong bang sau lam sach la mot (quan, gio_utc)         
   cot_so_vu: so_vu
-  nhom_goc: Kho_rao  # Nhóm so sánh (mốc 0%).
-  nhom_bao_cao:
+  cot_thuong_vong: [so_nguoi_bi_thuong, so_nguoi_tu_vong]
+  nhom_goc: Kho_rao         # nhom so sanh (moc 0%)
+  nhom_bao_cao:           
     Mua_nhe: [Mua_nhe]
     Mua_vua_lon: [Mua_vua, Mua_lon]
     Tuyet: [Tuyet_Bang]
-  khung_gio:
+    Sau_mua: [Sau_mua]
+  khung_gio:           
     ban_ngay: {tu_gio: 8, den_gio: 16}
     chieu_toi_dem: {tu_gio: 17, den_gio: 7}
   mua:
@@ -127,57 +130,75 @@ phan_tich:
     xuan: [3, 4, 5]
     he: [6, 7, 8]
     thu: [9, 10, 11]
-  cuoi_tuan: [5, 6]  # thu_trong_tuan: 0 = Thứ Hai.
-  so_gio_toi_thieu_moi_o: 24
+  cuoi_tuan: [5, 6]         # thu_trong_tuan: 0 = Thu Hai
+  # Nguong tinh rieng cho tung quan trong tung o (quan x nam x mua x loai_ngay x khung_gio)
+  so_gio_toi_thieu_moi_o: 24    # can >= 24 quan-gio, gio kho cung o >= 24 quan-gio va co it nhat 1 vu
 
 bieu_do:
   dpi: 150
 
-  kich_thuoc:  # Đơn vị inch: [rộng, cao].
+  kich_thuoc:           # inch: [rong, cao] 
     chenh_lech_thoi_tiet: [10, 6]
     theo_khung_gio: [12, 6]
     theo_loai_ngay: [12, 6]
     so_gio_quan_sat: [10, 6]
+    bi_thuong_moi_vu: [10, 6]
+    tu_vong_tren_1000_vu: [10, 6]
 
   ten_tep:
     chenh_lech_thoi_tiet: "h1_chenh_lech_thoi_tiet.png"
     theo_khung_gio: "h2_theo_khung_gio.png"
     theo_loai_ngay: "h3_theo_loai_ngay.png"
     so_gio_quan_sat: "h4_so_gio_quan_sat.png"
+    bi_thuong_moi_vu: "h5_bi_thuong_moi_vu.png"
+    tu_vong_tren_1000_vu: "h6_tu_vong_tren_1000_vu.png"
 
   tieu_de:
-    chenh_lech_thoi_tiet: "Chênh lệch số vụ tai nạn theo thời tiết so với giờ khô"
-    theo_khung_gio: "Chênh lệch theo khung giờ so với giờ khô"
-    theo_loai_ngay: "Chênh lệch theo loại ngày so với giờ khô"
-    so_gio_quan_sat: "Số giờ quan sát đủ điều kiện so sánh theo thời tiết"
+    chenh_lech_thoi_tiet: "Chênh lệch tai nạn theo nhóm thời tiết"
+    theo_khung_gio: "Chênh lệch tai nạn theo khung giờ"
+    theo_loai_ngay: "Chênh lệch tai nạn theo loại ngày"
+    so_gio_quan_sat: "Số quận-giờ quan sát đủ điều kiện so sánh"
+    bi_thuong_moi_vu: "Số người bị thương trung bình mỗi vụ theo nhóm thời tiết"
+    tu_vong_tren_1000_vu: "Số người tử vong trên 1.000 vụ theo nhóm thời tiết"
 
-  thu_tu_nhom: [Mua_nhe, Mua_vua_lon, Tuyet]
+  thu_tu_nhom: [Mua_nhe, Mua_vua_lon, Tuyet, Sau_mua] 
+  thu_tu_gia_tri:
+    khung_gio: [ban_ngay, chieu_toi_dem]
+    loai_ngay: [ngay_thuong, cuoi_tuan]
 
-  mau:  # Mỗi nhóm có một màu cố định cho cả bốn hình.
-    Mua_nhe: "#43AA8B"
-    Mua_vua_lon: "#457B9D"
-    Tuyet: "#8B7DBB"
+  mau:
+    Mua_nhe: "#72C9B5"    # moi nhom mot mau co dinh trong tat ca bieu do
+    Mua_vua_lon: "#79A9E8"
+    Tuyet: "#B4A1E5"
+    Sau_mua: "#F5A38D"
     Kho_rao: "#E9C46A"
 
-  nhan:  # Nhãn hiển thị cho các giá trị trong bảng.
+  nhan:                     # nhan hien thi cho gia tri trong bang
     Mua_nhe: "Mưa nhẹ"
-    Mua_vua_lon: "Mưa vừa–lớn"
+    Mua_vua_lon: "Mưa vừa-lớn"
     Tuyet: "Tuyết"
+    Sau_mua: "Sau mưa"
     Kho_rao: "Giờ khô"
-    ban_ngay: "Ban ngày (08:00–16:00)"
-    chieu_toi_dem: "Chiều tối–đêm (17:00–07:00)"
+    ban_ngay: "Ban ngày (08:00-16:00)"
+    chieu_toi_dem: "Chiều tối-đêm (17:00-07:00)"
     ngay_thuong: "Ngày thường"
     cuoi_tuan: "Cuối tuần"
 
-  nhan_truc:  # Đơn vị phải khớp với lược đồ bảng sau làm sạch.
+  nhan_truc:                
     nhom_thoi_tiet: "Nhóm thời tiết"
     khung_gio: "Khung giờ"
     loai_ngay: "Loại ngày"
     chenh_phan_tram: "Chênh lệch số vụ mỗi quận-giờ so với giờ khô (%)"
     so_gio: "Số quận-giờ quan sát"
+    don_vi_quan_sat: "quận-giờ"
+    don_vi_so_vu: "vụ"
+    khong_du_thuong_vong: "Không đủ dữ liệu thương vong"
+    khong_o_nao_du_dieu_kien: "Không có ô nào đủ điều kiện so sánh"
+    so_nguoi_bi_thuong_moi_vu: "Số người bị thương trung bình mỗi vụ"
+    so_nguoi_tu_vong_tren_1000_vu: "Số người tử vong trên 1.000 vụ"
     moc_gio_kho: "Mốc giờ khô (0%)"
 
-  phong_cach:  # Bảng màu cho các thành phần trình bày của biểu đồ.
+  phong_cach:               # bang mau cho cac thanh phan trinh bay cua bieu do
     nen: "#FFFFFF"
     tieu_de: "#1E293B"
     chu: "#334155"
