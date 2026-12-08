@@ -17,7 +17,7 @@ FILE_THOI_TIET = THU_MUC_MAU / "thoi_tiet_mau.json"
 
 # KIEM THU NAP FILE CSV
 def test_nap_csv():
-    """Kiem tra doc CSV va giu duoc cac cot goc can thiet"""
+    """Kiem tra doc CSV va giu duoc cac cot goc can thiet."""
     df = nap_du_lieu(FILE_TAI_NAN)
 
     assert isinstance(df, pd.DataFrame)
@@ -58,10 +58,16 @@ def test_nap_csv():
     for cot in cot_goc:
         assert cot in df.columns
 
+    assert len(df) == 25
+
+    # Kiem tra giu nguyen ban ghi trung khi nap.
+    assert df["COLLISION_ID"].duplicated().any()
+    assert df["COLLISION_ID"].value_counts()["SAMPLE0001"] == 2
+
 
 # KIEM THU NAP FILE JSON
 def test_nap_json():
-    """Kiem tra nap du lieu thoi tiet tu file mau"""
+    """Kiem tra nap du lieu thoi tiet tu file mau."""
     df = nap_du_lieu(FILE_THOI_TIET)
 
     assert isinstance(df, pd.DataFrame)
@@ -82,6 +88,16 @@ def test_nap_json():
     for cot in cot_can_co:
         assert cot in df.columns
 
+    cac_quan = {
+        "MANHATTAN",
+        "BROOKLYN",
+        "QUEENS",
+        "BRONX",
+        "STATEN ISLAND",
+    }
+
+    assert set(df["quan_chuan"].unique()) == cac_quan
+
     assert df["quan_chuan"].notna().all()
     assert (df["quan_chuan"].str.strip() != "").all()
 
@@ -93,10 +109,16 @@ def test_nap_json():
     gio_local_du_kien = df["gio_utc"].dt.tz_convert("America/New_York")
     assert (df["gio_local"] == gio_local_du_kien).all()
 
+    assert pd.api.types.is_numeric_dtype(df["time"])
+
+    # Kiem tra nap khong tu dong loai ban ghi trung.
+    assert len(df) == 120
+    assert df.duplicated(subset=["quan_chuan", "gio_utc"]).any()
+
 
 # KIEM THU FILE CSV RONG, CHI CO TIEU DE, FILE KHONG TON TAI
 def test_nap_csv_rong(tmp_path):
-    """Kiem tra loi khi CSV rong"""
+    """Kiem tra loi khi CSV rong."""
     file_csv = tmp_path / "rong.csv"
     file_csv.write_text("", encoding="utf-8")
 
@@ -105,7 +127,7 @@ def test_nap_csv_rong(tmp_path):
 
 
 def test_nap_csv_chi_co_tieu_de(tmp_path):
-    """Kiem tra CSV chi co tieu de, khong co ban ghi"""
+    """Kiem tra CSV chi co tieu de, khong co ban ghi."""
     file_csv = tmp_path / "chi_tieu_de.csv"
     file_csv.write_text("CRASH DATE,CRASH TIME,BOROUGH\n", encoding="utf-8")
 
@@ -114,7 +136,7 @@ def test_nap_csv_chi_co_tieu_de(tmp_path):
 
 
 def test_nap_csv_khong_ton_tai(tmp_path):
-    """Kiem tra loi khi file khong ton tai"""
+    """Kiem tra loi khi file khong ton tai."""
     file_csv = tmp_path / "khong_ton_tai.csv"
 
     with pytest.raises(LoiNapDuLieuError):
@@ -123,7 +145,7 @@ def test_nap_csv_khong_ton_tai(tmp_path):
 
 # KIEM THU FILE JSON RONG VA LOI CU PHAP, CAU TRUC
 def test_nap_json_rong(tmp_path):
-    """Kiem tra loi khi JSON rong"""
+    """Kiem tra loi khi JSON rong."""
     file_json = tmp_path / "rong.json"
     file_json.write_text("", encoding="utf-8")
 
@@ -132,7 +154,7 @@ def test_nap_json_rong(tmp_path):
 
 
 def test_nap_json_sai_cau_truc(tmp_path):
-    """Kiem tra loi khi JSON sai cau truc"""
+    """Kiem tra loi khi JSON sai cau truc."""
     file_json = tmp_path / "sai_cau_truc.json"
     file_json.write_text('{"data": []}', encoding="utf-8")
 
@@ -141,7 +163,7 @@ def test_nap_json_sai_cau_truc(tmp_path):
 
 
 def test_nap_json_sai_cu_phap(tmp_path):
-    """Kiem tra loi khi JSON sai cu phap"""
+    """Kiem tra loi khi JSON sai cu phap."""
     file_json = tmp_path / "sai_cu_phap.json"
     file_json.write_text('{"data": [', encoding="utf-8")
 
@@ -151,6 +173,6 @@ def test_nap_json_sai_cu_phap(tmp_path):
 
 # KIEM TRA BO NAP DU LIEU KHONG CO NGUON DU LIEU
 def test_bo_nap_khong_co_nguon():
-    """Kiem tra loi khi bo nap khong co nguon du lieu"""
+    """Kiem tra loi khi bo nap khong co nguon du lieu."""
     with pytest.raises(LoiNapDuLieuError):
         BoNapDuLieu([])

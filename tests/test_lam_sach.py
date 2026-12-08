@@ -4,87 +4,86 @@ import pandas as pd
 import pytest
 
 from nyc_tai_nan.cau_hinh import CauHinh
-from nyc_tai_nan.lam_sach import GhepDuLieu, LamSachTaiNan, LamSachThoiTiet, TaoBangPhanTich
+from nyc_tai_nan.lam_sach import (
+    GhepDuLieu,
+    LamSachTaiNan,
+    LamSachThoiTiet,
+    TaoBangPhanTich,
+)
+from nyc_tai_nan.lop_co_so import (
+    BangRongError,
+    CauHinhError,
+    CotToanThieuError,
+    ThieuCotError,
+)
 from nyc_tai_nan.nap import nap_du_lieu
-from nyc_tai_nan.lop_co_so import BangRongError, ThieuCotError, CotToanThieuError, CauHinhError
 
-
-# DUONG DAN DEN FILE DU LIEU MAU DUOC TAO
+# DUONG DAN DEN TEP DU LIEU MAU
 THU_MUC_MAU = Path(__file__).parent / "du_lieu_mau"
 FILE_TAI_NAN = THU_MUC_MAU / "tai_nan_mau.csv"
 FILE_THOI_TIET = THU_MUC_MAU / "thoi_tiet_mau.json"
 
 
-@pytest.fixture
+# CAC HAM HO TRO
 def cau_hinh():
+    """Doc cau hinh du an."""
     return CauHinh.tu_tep_yaml()
 
 
-@pytest.fixture
 def du_lieu_tai_nan_mau():
-    """Nap du lieu tai nan tu CSV mau."""
+    """Doc du lieu tai nan mau."""
     return nap_du_lieu(FILE_TAI_NAN)
 
 
-@pytest.fixture
 def du_lieu_thoi_tiet_mau():
-    """Nap du lieu thoi tiet tu JSON mau."""
+    """Doc du lieu thoi tiet mau."""
     return nap_du_lieu(FILE_THOI_TIET)
 
 
-@pytest.fixture
-def lam_sach_tai_nan(cau_hinh):
-    return LamSachTaiNan(cau_hinh)
+def lam_sach_tai_nan():
+    """Tao doi tuong lam sach tai nan."""
+    return LamSachTaiNan(cau_hinh())
 
 
-@pytest.fixture
-def lam_sach_thoi_tiet(cau_hinh):
-    return LamSachThoiTiet(cau_hinh)
+def lam_sach_thoi_tiet():
+    """Tao doi tuong lam sach thoi tiet."""
+    return LamSachThoiTiet(cau_hinh())
 
-@pytest.fixture
-def du_lieu_sach(
-    cau_hinh,
-    du_lieu_tai_nan_mau,
-    du_lieu_thoi_tiet_mau,
-    lam_sach_tai_nan,
-    lam_sach_thoi_tiet,
-):
+
+def du_lieu_sach():
     """Lam sach va ghep du lieu tai nan voi thoi tiet."""
+    cau_hinh_du_an = cau_hinh()
+    tai_nan = lam_sach_tai_nan().xu_ly(du_lieu_tai_nan_mau().copy())
+    thoi_tiet = lam_sach_thoi_tiet().xu_ly(du_lieu_thoi_tiet_mau().copy())
 
-    tai_nan = lam_sach_tai_nan.xu_ly(
-        du_lieu_tai_nan_mau.copy()
-    )
-
-    thoi_tiet = lam_sach_thoi_tiet.xu_ly(
-        du_lieu_thoi_tiet_mau.copy()
-    )
-
-    ghep = GhepDuLieu(cau_hinh)
+    ghep = GhepDuLieu(cau_hinh_du_an)
     du_lieu_ghep = ghep.xu_ly(tai_nan, thoi_tiet)
 
     return tai_nan, thoi_tiet, du_lieu_ghep
 
-@pytest.fixture
-def du_lieu_phan_tich(cau_hinh, du_lieu_sach):
+
+def du_lieu_phan_tich():
     """Tao bang phan tich tu du lieu da lam sach va ghep."""
+    cau_hinh_du_an = cau_hinh()
+    _, thoi_tiet, du_lieu_ghep = du_lieu_sach()
 
-    tai_nan, thoi_tiet, du_lieu_ghep = du_lieu_sach
-
-    tao_bang = TaoBangPhanTich(cau_hinh)
+    tao_bang = TaoBangPhanTich(cau_hinh_du_an)
 
     return tao_bang.xu_ly(du_lieu_ghep, thoi_tiet)
 
 
 # KIEM THU LAM SACH TAI NAN
 class TestLamSachTaiNan:
-    def test_du_lieu_rong(self, lam_sach_tai_nan):
+    def test_du_lieu_rong(self):
         """Kiem tra loi khi DataFrame dau vao rong."""
+        lam_sach = lam_sach_tai_nan()
         with pytest.raises(BangRongError):
-            lam_sach_tai_nan.xu_ly(pd.DataFrame())
+            lam_sach.xu_ly(pd.DataFrame())
 
-    def test_thieu_cot_bat_buoc(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_thieu_cot_bat_buoc(self):
         """Kiem tra loi khi thieu cot bat buoc."""
-
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
         cac_cot = [
             "CRASH DATE",
             "CRASH TIME",
@@ -94,27 +93,30 @@ class TestLamSachTaiNan:
         ]
 
         for cot in cac_cot:
-            df = du_lieu_tai_nan_mau.drop(columns=[cot])
+            df = du_lieu.drop(columns=[cot])
 
             with pytest.raises(ThieuCotError):
-                lam_sach_tai_nan.xu_ly(df)
+                lam_sach.xu_ly(df)
 
-    def test_cot_toan_thieu(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_cot_toan_thieu(self):
         """Kiem tra loi khi cot ngay hoac gio toan gia tri thieu."""
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
 
         cac_cot = ["CRASH DATE", "CRASH TIME"]
 
         for cot in cac_cot:
-            df = du_lieu_tai_nan_mau.copy()
+            df = du_lieu.copy()
             df[cot] = pd.NA
 
             with pytest.raises(CotToanThieuError):
-                lam_sach_tai_nan.xu_ly(df)
+                lam_sach.xu_ly(df)
 
-    def test_lam_sach_du_lieu_thanh_cong(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
-        """Kiem tra lam sach thanh cong tren du lieu tai nan mau"""
-
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+    def test_lam_sach_du_lieu_thanh_cong(self):
+        """Kiem tra lam sach thanh cong tren du lieu tai nan mau."""
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         assert isinstance(ket_qua, pd.DataFrame)
         assert not ket_qua.empty
@@ -133,32 +135,34 @@ class TestLamSachTaiNan:
         for cot in cot_can_co:
             assert cot in ket_qua.columns
 
-    def test_chuyen_thoi_gian_utc(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_chuyen_thoi_gian_utc(self):
         """Kiem tra chuyen thoi gian dia phuong sang UTC."""
-
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0001"]
 
         assert len(dong) == 1
 
-        # 08:00 ngày 16/01/2021 tại New York = 13:00 UTC.
+        # 08:00 ngay 16/01/2021 tai New York = 13:00 UTC.
         gio_mong_doi = pd.Timestamp("2021-01-16 13:00:00", tz="UTC")
 
         assert dong["gio_utc"].iloc[0] == gio_mong_doi
 
-    def test_loai_thoi_gian_khong_hop_le(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
-        """Kiem tra xu ly ngay gio khong hop le"""
+    def test_xu_ly_thoi_gian_khong_hop_le(self):
+        """Kiem tra chuyen thoi gian khong hop le thanh NaT."""
 
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         cac_ma = ["SAMPLE0013", "SAMPLE0014", "SAMPLE0015", "SAMPLE0016"]
-
         dong = ket_qua[ket_qua["COLLISION_ID"].isin(cac_ma)]
 
         assert len(dong) == 4
 
-        # Ba dong co ngay gio sai dinh dang.
+        # Ba dong co ngay hoac gio khong hop le.
         dong_sai = dong[
             dong["COLLISION_ID"].isin(["SAMPLE0013", "SAMPLE0014", "SAMPLE0015"])
         ]
@@ -172,30 +176,23 @@ class TestLamSachTaiNan:
         assert dong_dst["thoi_gian_dia_phuong"].notna().all()
         assert dong_dst["gio_utc"].isna().all()
 
-    def test_loai_ban_ghi_trung_collision_id(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
-        """Kiem tra loai bo ban ghi trung Collision_ID"""
-
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+    def test_loai_ban_ghi_trung_collision_id(self):
+        """Kiem tra loai bo ban ghi trung COLLISION_ID."""
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0001"]
 
         assert len(dong) == 1
 
-        assert lam_sach_tai_nan.thong_ke_xu_ly["ban_ghi_trung"] >= 1
+        assert lam_sach.thong_ke_xu_ly["ban_ghi_trung"] >= 1
 
-    def test_chuan_hoa_ten_quan(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
-        """Kiem tra chuan hoa ten quan. """
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
-
-        dong = ket_qua[ket_qua["COLLISION_ID"].isin(["SAMPLE0009", "SAMPLE0010"])]
-
-        assert len(dong) == 2
-        assert (dong["quan"] == "BROOKLYN").all()
-
-    def test_thieu_quan_va_toa_do(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_thieu_quan_va_toa_do(self):
         """Kiem tra ban ghi thieu ca quan va toa do."""
-
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0003"]
 
@@ -204,10 +201,11 @@ class TestLamSachTaiNan:
         assert dong["thieu_toa_do"].iloc[0]
         assert not dong["quan_suy_tu_toa_do"].iloc[0]
 
-    def test_suy_quan_tu_toa_do(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_suy_quan_tu_toa_do(self):
         """Kiem tra suy luan quan tu toa do."""
-
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0002"]
 
@@ -215,46 +213,53 @@ class TestLamSachTaiNan:
         assert dong["quan"].iloc[0] == "QUEENS"
         assert dong["quan_suy_tu_toa_do"].iloc[0]
 
-    def test_toa_do_ngoai_pham_vi(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_toa_do_ngoai_pham_vi(self):
         """Kiem tra toa do ngoai pham vi duoc chuyen thanh thieu."""
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        cac_truong_hop = [
+            ("SAMPLE0005", ["vi_do", "kinh_do"]),
+            ("SAMPLE0006", ["vi_do"]),
+            ("SAMPLE0007", ["kinh_do"]),
+            ("SAMPLE0008", ["kinh_do"]),
+        ]
 
-        cac_ma = ["SAMPLE0005", "SAMPLE0006", "SAMPLE0007", "SAMPLE0008"]
+        for ma, cac_cot in cac_truong_hop:
+            dong = ket_qua[ket_qua["COLLISION_ID"] == ma]
 
-        dong = ket_qua[ket_qua["COLLISION_ID"].isin(cac_ma)]
+            assert len(dong) == 1
+            assert dong["thieu_toa_do"].iloc[0]
 
-        assert len(dong) == 4
-        assert dong["thieu_toa_do"].all()
+            for cot in cac_cot:
+                assert pd.isna(dong[cot].iloc[0])
 
-        assert set(dong["COLLISION_ID"]) == set(cac_ma)
+    def test_thuong_vong_khong_hop_le(self):
+        """Kiem tra thuong vong am va thap phan duoc chuyen thanh thieu."""
 
-    def test_thuong_vong_am(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
-        """Kiem tra so thuong vong am duoc chuyen thanh thieu."""
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
 
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
-        dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0017"]
+        # Kiem tra so thuong vong am.
+        dong_am = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0017"]
 
-        assert len(dong) == 1
+        assert len(dong_am) == 1
+        assert pd.isna(dong_am["NUMBER OF PEDESTRIANS INJURED"].iloc[0])
 
-        assert pd.isna(dong["NUMBER OF PEDESTRIANS INJURED"].iloc[0])
+        # Kiem tra so thuong vong thap phan.
+        dong_thap_phan = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0022"]
 
-    def test_thuong_vong_thap_phan(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
-        """Kiem tra so thuong vong thap phan khong hop le."""
+        assert len(dong_thap_phan) == 1
+        assert pd.isna(dong_thap_phan["NUMBER OF CYCLIST INJURED"].iloc[0])
 
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
-
-        dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0022"]
-
-        assert len(dong) == 1
-
-        assert pd.isna(dong["NUMBER OF CYCLIST INJURED"].iloc[0])
-
-    def test_khoi_phuc_tong_thuong_vong(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_khoi_phuc_tong_thuong_vong(self):
         """Kiem tra khoi phuc thuong vong khi thieu."""
-
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0023"]
 
@@ -263,10 +268,11 @@ class TestLamSachTaiNan:
         assert dong["NUMBER OF PERSONS INJURED"].iloc[0] == 6
         assert dong["NUMBER OF PERSONS KILLED"].iloc[0] == 2
 
-    def test_danh_dau_tong_thuong_vong_sai_lech(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_danh_dau_tong_thuong_vong_sai_lech(self):
         """Kiem tra tong thuong vong khong khop thanh phan."""
-
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         dong_bi_thuong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0018"]
 
@@ -276,10 +282,11 @@ class TestLamSachTaiNan:
 
         assert dong_tu_vong["sai_lech_so_nguoi_tu_vong"].iloc[0]
 
-    def test_thieu_thanh_phan_khong_danh_dau_sai_lech(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
+    def test_thieu_thanh_phan_khong_danh_dau_sai_lech(self):
         """Kiem tra khong ket luan sai lech khi thieu thanh phan."""
-
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0024"]
 
@@ -287,35 +294,49 @@ class TestLamSachTaiNan:
 
         assert not dong["sai_lech_so_nguoi_tu_vong"].iloc[0]
 
-    def test_chuan_hoa_danh_muc_phuong_tien(self, du_lieu_tai_nan_mau, lam_sach_tai_nan):
-        """Kiem tra chuan hoa ten loai phuong tien."""
+    def test_chuan_hoa_du_lieu_tai_nan(self):
+        """Kiem tra chuan hoa ten quan, loai phuong tien va nguyen nhan."""
+        du_lieu = du_lieu_tai_nan_mau()
+        lam_sach = lam_sach_tai_nan()
 
-        ket_qua = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
-        dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0025"]
+        # Kiem tra chuan hoa ten quan.
+        dong_quan = ket_qua[ket_qua["COLLISION_ID"].isin(["SAMPLE0009", "SAMPLE0010"])]
 
-        assert len(dong) == 1
+        assert len(dong_quan) == 2
+        assert (dong_quan["quan"] == "BROOKLYN").all()
 
-        assert dong["VEHICLE TYPE CODE 1"].iloc[0] == "SEDAN"
-        assert dong["VEHICLE TYPE CODE 2"].iloc[0] == "TAXI"
+        # Kiem tra chuan hoa danh muc phuong tien.
+        dong_phuong_tien = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0025"]
 
+        assert len(dong_phuong_tien) == 1
+        assert dong_phuong_tien["VEHICLE TYPE CODE 1"].iloc[0] == "SEDAN"
+        assert dong_phuong_tien["VEHICLE TYPE CODE 2"].iloc[0] == "TAXI"
+
+        # Kiem tra chuan hoa nguyen nhan tai nan.
         dong_nguyen_nhan = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0012"]
 
+        assert len(dong_nguyen_nhan) == 1
         assert (
             dong_nguyen_nhan["CONTRIBUTING FACTOR VEHICLE 1"].iloc[0]
             == "DRIVER INATTENTION/DISTRACTION"
         )
 
 
+# KIEM THU LAM SACH THOI TIET
 class TestLamSachThoiTiet:
-    def test_du_lieu_rong(self, lam_sach_thoi_tiet):
+    def test_du_lieu_rong(self):
         """Kiem tra loi khi DataFrame thoi tiet rong."""
+        lam_sach = lam_sach_thoi_tiet()
+
         with pytest.raises(BangRongError):
-            lam_sach_thoi_tiet.xu_ly(pd.DataFrame())
+            lam_sach.xu_ly(pd.DataFrame())
 
-    def test_thieu_cot_bat_buoc(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
+    def test_thieu_cot_bat_buoc(self):
         """Kiem tra loi khi thieu cot thoi tiet bat buoc."""
-
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
         cac_cot = [
             "time",
             "quan_chuan",
@@ -325,31 +346,31 @@ class TestLamSachThoiTiet:
             "rain",
             "snowfall",
             "wind_speed_10m",
-            "cloud_cover"
+            "cloud_cover",
         ]
 
         for cot in cac_cot:
-            df = du_lieu_thoi_tiet_mau.drop(columns=[cot])
-
+            df = du_lieu.drop(columns=[cot])
             with pytest.raises(ThieuCotError):
-                lam_sach_thoi_tiet.xu_ly(df)
+                lam_sach.xu_ly(df)
 
-    def test_cot_toan_thieu(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
+    def test_cot_toan_thieu(self):
         """Kiem tra loi khi cot thoi tiet toan gia tri thieu."""
-
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
         cac_cot = ["time", "rain"]
 
         for cot in cac_cot:
-            df = du_lieu_thoi_tiet_mau.copy()
+            df = du_lieu.copy()
             df[cot] = pd.NA
-
             with pytest.raises(CotToanThieuError):
-                lam_sach_thoi_tiet.xu_ly(df)
+                lam_sach.xu_ly(df)
 
-    def test_lam_sach_du_lieu_thanh_cong(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
+    def test_lam_sach_du_lieu_thanh_cong(self):
         """Kiem tra lam sach thanh cong tren du lieu thoi tiet mau."""
-
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         assert isinstance(ket_qua, pd.DataFrame)
         assert not ket_qua.empty
@@ -368,20 +389,29 @@ class TestLamSachThoiTiet:
         for cot in cot_can_co:
             assert cot in ket_qua.columns
 
-
-    def test_chuyen_thoi_gian_sang_utc(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
-        """Kiem tra chuyen timestamp Unix va chuoi thoi gian sang UTC."""
-
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
+    def test_chuyen_thoi_gian_sang_utc(self):
+        """Kiem tra chuan hoa thoi gian thoi tiet sang UTC."""
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         assert isinstance(ket_qua["gio_utc"].dtype, pd.DatetimeTZDtype)
         assert ket_qua["gio_utc"].notna().all()
         assert str(ket_qua["gio_utc"].dt.tz) == "UTC"
 
-    def test_loai_thoi_gian_khong_hop_le(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
-        """Kiem tra loai bo timestamp khong hop le."""
+        # 1610773200 tuong ung 05:00 UTC ngay 16/01/2021.
+        gio_mong_doi = pd.Timestamp("2021-01-16 05:00:00", tz="UTC")
+        dong = ket_qua[
+            (ket_qua["borough"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio_mong_doi)
+        ]
+        assert len(dong) == 1
 
-        df = du_lieu_thoi_tiet_mau.copy()
+    def test_loai_thoi_gian_khong_hop_le(self):
+        """Kiem tra loai bo timestamp khong hop le."""
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+
+        df = du_lieu.copy()
 
         # Lay ban ghi BRONX co timestamp khong dung gio tron.
         gio_sai = pd.to_datetime(1610854200, unit="s", utc=True)
@@ -390,25 +420,29 @@ class TestLamSachThoiTiet:
 
         assert len(dong_sai) == 1
 
-        ket_qua = lam_sach_thoi_tiet.xu_ly(df)
+        ket_qua = lam_sach.xu_ly(df)
 
         assert ket_qua["gio_utc"].notna().all()
-        assert not ((ket_qua["borough"] == "BRONX") & (ket_qua["gio_utc"] == gio_sai)).any()
+        assert not (
+            (ket_qua["borough"] == "BRONX") & (ket_qua["gio_utc"] == gio_sai)
+        ).any()
 
-        assert lam_sach_thoi_tiet.thong_ke_xu_ly["kieu_sai"] >= 1
-    
-    def test_loai_ban_ghi_trung_quan_gio(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
-        """Kiem tra loai ban ghi trung quan va gio UTC"""
+        assert lam_sach.thong_ke_xu_ly["kieu_sai"] >= 1
 
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
+    def test_loai_ban_ghi_trung_quan_gio(self):
+        """Kiem tra loai ban ghi trung quan va gio UTC."""
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         assert not ket_qua.duplicated(subset=["borough", "gio_utc"]).any()
-        assert lam_sach_thoi_tiet.thong_ke_xu_ly["ban_ghi_trung"] == 1
+        assert lam_sach.thong_ke_xu_ly["ban_ghi_trung"] == 1
 
-    def test_cac_chi_so_thoi_tiet_khong_am(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
-        """Kiem tra xu ly gia tri am theo cau hinh."""
-
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
+    def test_cac_chi_so_thoi_tiet_khong_hop_le(self):
+        """Kiem tra xu ly cac chi so thoi tiet ngoai pham vi hop le."""
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         cac_cot = ["precipitation", "luong_mua", "tuyet", "toc_do_gio"]
 
@@ -439,12 +473,14 @@ class TestLamSachThoiTiet:
         assert len(dong) == 1
         assert pd.isna(dong["do_che_phu_may"].iloc[0])
 
-    def test_phan_loai_mua(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
+    def test_phan_loai_mua(self):
         """Kiem tra phan loai mua nhe, mua vua va mua lon."""
 
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
-        cau_hinh = lam_sach_thoi_tiet.cau_hinh["phan_loai_thoi_tiet"]
+        cau_hinh = lam_sach.cau_hinh["phan_loai_thoi_tiet"]
 
         mua_nhe = ket_qua[ket_qua["nhom_thoi_tiet"] == "Mua_nhe"]
         mua_vua = ket_qua[ket_qua["nhom_thoi_tiet"] == "Mua_vua"]
@@ -466,12 +502,13 @@ class TestLamSachThoiTiet:
         assert (mua_vua["tuyet"] == 0).all()
         assert (mua_lon["tuyet"] == 0).all()
 
-    def test_phan_loai_tuyet(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
+    def test_phan_loai_tuyet(self):
         """Kiem tra dieu kien phan loai tuyet."""
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
-
-        cau_hinh = lam_sach_thoi_tiet.cau_hinh["phan_loai_thoi_tiet"]
+        cau_hinh = lam_sach.cau_hinh["phan_loai_thoi_tiet"]
         nguong = cau_hinh["tuyet_bang"]["tuyet_lon_hon_cm"]
 
         dong = ket_qua[ket_qua["nhom_thoi_tiet"] == "Tuyet_Bang"]
@@ -479,37 +516,55 @@ class TestLamSachThoiTiet:
         assert not dong.empty
         assert (dong["tuyet"] > nguong).all()
 
-    def test_phan_loai_sau_mua(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
-        """Kiem tra nhan dien gio kho ngay sau gio co mua hoac tuyen."""
+    def test_phan_loai_sau_mua(self):
+        """Kiem tra phan loai gio kho sau gio co mua."""
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
+        gio_mua = pd.to_datetime(1610780400, unit="s", utc=True)
+        gio_sau_mua = pd.to_datetime(1610784000, unit="s", utc=True)
 
-        assert "Sau_mua" in set(ket_qua["nhom_thoi_tiet"])
+        dong_mua = ket_qua[(ket_qua["borough"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio_mua)]
+        dong_sau_mua = ket_qua[(ket_qua["borough"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio_sau_mua)]
 
-    def test_giu_rieng_thoi_tiet_5_quan(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
+        assert len(dong_mua) == 1
+        assert len(dong_sau_mua) == 1
+
+        # Kiem tra gio truoc co mua.
+        assert dong_mua["luong_mua"].iloc[0] == pytest.approx(0.7)
+
+        # Kiem tra gio hien tai khong mua va khong tuyet.
+        assert dong_sau_mua["luong_mua"].iloc[0] == 0
+        assert dong_sau_mua["tuyet"].iloc[0] == 0
+
+        assert dong_sau_mua["nhom_thoi_tiet"].iloc[0] == "Sau_mua"
+
+    def test_giu_rieng_thoi_tiet_5_quan(self):
         """Kiem tra du lieu thoi tiet duoc giu rieng theo quan."""
-
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         gio = pd.to_datetime(1610773200, unit="s", utc=True)
 
         dong = ket_qua[ket_qua["gio_utc"] == gio]
 
         assert len(dong) == 5
-        assert dong["borough"].nunique() == 5
 
         assert set(dong["borough"]) == {
             "MANHATTAN",
             "BROOKLYN",
             "QUEENS",
             "BRONX",
-            "STATEN ISLAND"
+            "STATEN ISLAND",
         }
 
-    def test_thieu_du_lieu_thoi_tiet_quan_gio(self, du_lieu_thoi_tiet_mau, lam_sach_thoi_tiet):
+    def test_thieu_du_lieu_thoi_tiet_quan_gio(self):
         """Kiem tra khong tu tao du lieu cho quan bi thieu."""
-
-        ket_qua = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
+        du_lieu = du_lieu_thoi_tiet_mau()
+        lam_sach = lam_sach_thoi_tiet()
+        ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
         # Gio Brooklyn bi thieu do timestamp trung.
         gio = pd.to_datetime(1610798400, unit="s", utc=True)
@@ -518,45 +573,34 @@ class TestLamSachThoiTiet:
 
         assert len(dong) == 4
 
-        assert set(dong["borough"]) == {
-            "MANHATTAN",
-            "QUEENS",
-            "BRONX",
-            "STATEN ISLAND"
-        }
-
-        assert "BROOKLYN" not in dong["borough"].values
+        assert set(dong["borough"]) == {"MANHATTAN", "QUEENS", "BRONX", "STATEN ISLAND"}
 
 
+# KIEM THU GHEP DU LIEU TAI NAN VA THOI TIET
 class TestGhepDuLieu:
-    def test_cot_trung_khi_ghep(self, cau_hinh, du_lieu_sach):
+    def test_cot_trung_khi_ghep(self):
         """Kiem tra loi khi hai bang co cot trung ten."""
-
-        tai_nan, thoi_tiet, _ = du_lieu_sach
+        tai_nan, thoi_tiet, _ = du_lieu_sach()
 
         tai_nan = tai_nan.copy()
         tai_nan["nhiet_do"] = 0
 
-        ghep = GhepDuLieu(cau_hinh)
+        ghep = GhepDuLieu(cau_hinh())
 
         with pytest.raises(CauHinhError):
             ghep.xu_ly(tai_nan, thoi_tiet)
 
-    def test_ghep_dung_quan_va_gio_utc(self, cau_hinh, du_lieu_tai_nan_mau, du_lieu_thoi_tiet_mau, lam_sach_tai_nan, lam_sach_thoi_tiet):
-        """Kiem tra ghep dung quan va gio UTC"""
-
-        tai_nan = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
-
-        thoi_tiet = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
-
-        ghep = GhepDuLieu(cau_hinh)
-        ket_qua = ghep.xu_ly(tai_nan, thoi_tiet)
+    def test_ghep_dung_quan_va_gio_utc(self):
+        """Kiem tra ghep dung quan va gio UTC."""
+        _, thoi_tiet, ket_qua = du_lieu_sach()
 
         gio = pd.Timestamp("2021-01-16 13:00:00", tz="UTC")
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0001"]
 
-        dong_thoi_tiet = thoi_tiet[(thoi_tiet["borough"] == "MANHATTAN") & (thoi_tiet["gio_utc"] == gio)]
+        dong_thoi_tiet = thoi_tiet[
+            (thoi_tiet["borough"] == "MANHATTAN") & (thoi_tiet["gio_utc"] == gio)
+        ]
 
         assert len(dong) == 1
         assert len(dong_thoi_tiet) == 1
@@ -568,17 +612,13 @@ class TestGhepDuLieu:
 
         assert dong["nhiet_do"].iloc[0] == dong_thoi_tiet["nhiet_do"].iloc[0]
 
-        assert (dong["nhom_thoi_tiet"].iloc[0] == dong_thoi_tiet["nhom_thoi_tiet"].iloc[0])
+        assert (
+            dong["nhom_thoi_tiet"].iloc[0] == dong_thoi_tiet["nhom_thoi_tiet"].iloc[0]
+        )
 
-    def test_ghep_quan_thieu_thong_qua_trung_binh_nyc(self, cau_hinh, du_lieu_tai_nan_mau, du_lieu_thoi_tiet_mau, lam_sach_tai_nan, lam_sach_thoi_tiet):
-        """Kiem tra ghep thoi tiet khi thieu quan."""
-
-        tai_nan = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
-
-        thoi_tiet = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
-
-        ghep = GhepDuLieu(cau_hinh)
-        ket_qua = ghep.xu_ly(tai_nan, thoi_tiet)
+    def test_ghep_khi_thieu_quan(self):
+        """Kiem tra khong ghep duoc thoi tiet khi thieu quan."""
+        _, _, ket_qua = du_lieu_sach()
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0003"]
 
@@ -592,15 +632,9 @@ class TestGhepDuLieu:
 
         assert pd.isna(dong["nhiet_do"].iloc[0])
 
-    def test_gio_khong_co_thoi_tiet(self, cau_hinh, du_lieu_tai_nan_mau, du_lieu_thoi_tiet_mau, lam_sach_tai_nan, lam_sach_thoi_tiet):
-        """Kiem tra tai nan khong co thoi tiet tuong ung."""
-
-        tai_nan = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
-
-        thoi_tiet = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
-
-        ghep = GhepDuLieu(cau_hinh)
-        ket_qua = ghep.xu_ly(tai_nan, thoi_tiet)
+    def test_gio_khong_hop_le_khong_ghep_duoc_thoi_tiet(self):
+        """Kiem tra khong ghep duoc thoi tiet khi gio UTC khong hop le."""
+        _, _, ket_qua = du_lieu_sach()
 
         dong = ket_qua[ket_qua["COLLISION_ID"] == "SAMPLE0013"]
 
@@ -614,15 +648,9 @@ class TestGhepDuLieu:
         assert pd.isna(dong["luong_mua"].iloc[0])
         assert pd.isna(dong["tuyet"].iloc[0])
 
-    def test_khong_nhan_ban_ghi(self, cau_hinh, du_lieu_tai_nan_mau, du_lieu_thoi_tiet_mau, lam_sach_tai_nan, lam_sach_thoi_tiet):
-        """Kiem tra kong nhan hoac mat ban ghi."""
-
-        tai_nan = lam_sach_tai_nan.xu_ly(du_lieu_tai_nan_mau.copy())
-
-        thoi_tiet = lam_sach_thoi_tiet.xu_ly(du_lieu_thoi_tiet_mau.copy())
-
-        ghep = GhepDuLieu(cau_hinh)
-        ket_qua = ghep.xu_ly(tai_nan, thoi_tiet)
+    def test_khong_nhan_ban_ghi(self):
+        """Kiem tra khong nhan hoac mat ban ghi."""
+        tai_nan, _, ket_qua = du_lieu_sach()
 
         assert len(ket_qua) == len(tai_nan)
 
@@ -630,12 +658,12 @@ class TestGhepDuLieu:
 
         assert set(ket_qua["COLLISION_ID"]) == set(tai_nan["COLLISION_ID"])
 
-    
-class TestTaoBangPhanTich:
-    def test_cau_truc_bang_phan_tich(self, du_lieu_phan_tich):
-        """Kiem tra cau truc va tinh hop le cua bang phan tich."""
 
-        ket_qua = du_lieu_phan_tich
+# KIEM THU TAO BANG PHAN TICH
+class TestTaoBangPhanTich:
+    def test_cau_truc_bang_phan_tich(self):
+        """Kiem tra cau truc va tinh hop le cua bang phan tich."""
+        ket_qua = du_lieu_phan_tich()
 
         cac_cot = {
             "gio_utc",
@@ -648,16 +676,10 @@ class TestTaoBangPhanTich:
             "nhom_thoi_tiet",
             "so_vu",
             "so_nguoi_bi_thuong",
-            "so_nguoi_tu_vong"
+            "so_nguoi_tu_vong",
         }
 
-        cac_quan = {
-            "MANHATTAN",
-            "BROOKLYN",
-            "QUEENS",
-            "BRONX",
-            "STATEN ISLAND"
-        }
+        cac_quan = {"MANHATTAN", "BROOKLYN", "QUEENS", "BRONX", "STATEN ISLAND"}
 
         assert not ket_qua.empty
         assert cac_cot.issubset(ket_qua.columns)
@@ -667,10 +689,9 @@ class TestTaoBangPhanTich:
 
         assert not ket_qua.duplicated(subset=["quan", "gio_utc"]).any()
 
-    def test_dem_so_vu_theo_quan_va_gio(self, du_lieu_phan_tich):
+    def test_dem_so_vu_theo_quan_va_gio(self):
         """Kiem tra dem so vu tai nan theo tung quan va gio."""
-
-        ket_qua = du_lieu_phan_tich
+        ket_qua = du_lieu_phan_tich()
 
         # SAMPLE0001: Manhattan, 08:00 ngay 16/01/2021.
         gio = pd.Timestamp("2021-01-16 13:00:00", tz="UTC")
@@ -679,11 +700,17 @@ class TestTaoBangPhanTich:
 
         assert len(dong) == 1
         assert dong["so_vu"].iloc[0] == 1
+        # Kiem tra nhieu vu tai nan trong cung quan va gio.
+        gio = pd.Timestamp("2021-01-16 21:00:00", tz="UTC")
 
-    def test_gio_khong_co_tai_nan_co_so_vu_bang_0(self, du_lieu_phan_tich):
+        dong = ket_qua[(ket_qua["quan"] == "BROOKLYN") & (ket_qua["gio_utc"] == gio)]
+
+        assert len(dong) == 1
+        assert dong["so_vu"].iloc[0] == 2
+
+    def test_gio_khong_co_tai_nan_co_so_vu_bang_0(self):
         """Kiem tra gio khong co tai nan van duoc giu lai."""
-
-        ket_qua = du_lieu_phan_tich
+        ket_qua = du_lieu_phan_tich()
 
         # 00:00 ngay 16/01/2021 tai New York.
         gio = pd.Timestamp("2021-01-16 05:00:00", tz="UTC")
@@ -695,24 +722,22 @@ class TestTaoBangPhanTich:
         assert dong["so_nguoi_bi_thuong"].iloc[0] == 0
         assert dong["so_nguoi_tu_vong"].iloc[0] == 0
 
-    def test_xac_dinh_nam(self, cau_hinh, du_lieu_sach):
+    def test_xac_dinh_nam(self):
         """Kiem tra xac dinh nam theo gio dia phuong New York."""
-
-        _, thoi_tiet, du_lieu_ghep = du_lieu_sach
+        _, thoi_tiet, du_lieu_ghep = du_lieu_sach()
 
         thoi_tiet = thoi_tiet.iloc[[0]].copy()
         thoi_tiet["gio_utc"] = pd.Timestamp("2021-01-01 02:00:00", tz="UTC")
 
-        ket_qua = TaoBangPhanTich(cau_hinh).xu_ly(du_lieu_ghep, thoi_tiet)
+        ket_qua = TaoBangPhanTich(cau_hinh()).xu_ly(du_lieu_ghep, thoi_tiet)
 
         assert len(ket_qua) == 1
         assert ket_qua["gio_local"].iloc[0] == pd.Timestamp("2020-12-31 21:00:00")
         assert ket_qua["nam"].iloc[0] == 2020
 
-    def test_tinh_mua(self, cau_hinh, du_lieu_phan_tich):
+    def test_tinh_mua(self):
         """Kiem tra phan loai mua theo thang dia phuong."""
-
-        ket_qua = du_lieu_phan_tich
+        ket_qua = du_lieu_phan_tich()
 
         gio = pd.Timestamp("2021-01-16 13:00:00", tz="UTC")
 
@@ -721,59 +746,49 @@ class TestTaoBangPhanTich:
         assert len(dong) == 1
 
         # Tim mua co thang 1 trong cau hinh.
-        cac_mua = cau_hinh["phan_tich"]["mua"]
+        cac_mua = cau_hinh()["phan_tich"]["mua"]
 
-        mua_mong_doi = [
-            ten for ten, cac_thang in cac_mua.items()
-            if 1 in cac_thang
-        ]
+        mua_mong_doi = [ten for ten, cac_thang in cac_mua.items() if 1 in cac_thang]
 
         assert len(mua_mong_doi) == 1
         assert dong["mua"].iloc[0] == mua_mong_doi[0]
 
-    def test_tinh_loai_ngay(self, cau_hinh, du_lieu_phan_tich):
+    def test_tinh_loai_ngay(self):
         """Kiem tra phan loai ngay thuong va cuoi tuan."""
+        _, thoi_tiet, du_lieu_ghep = du_lieu_sach()
 
-        ket_qua = du_lieu_phan_tich
+        cac_truong_hop = [
+            ("2021-01-16 13:00:00", "cuoi_tuan"),
+            ("2021-01-17 13:00:00", "cuoi_tuan"),
+            ("2021-01-18 13:00:00", "ngay_thuong"),
+        ]
 
-        # 16/01/2021 la thu Bay.
-        gio = pd.Timestamp("2021-01-16 13:00:00", tz="UTC")
+        tao_bang = TaoBangPhanTich(cau_hinh())
 
-        dong = ket_qua[(ket_qua["quan"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio)]
+        for thoi_gian, loai_ngay_mong_doi in cac_truong_hop:
+            df = thoi_tiet.iloc[[0]].copy()
+            df["gio_utc"] = pd.Timestamp(thoi_gian, tz="UTC")
 
-        assert len(dong) == 1
+            ket_qua = tao_bang.xu_ly(du_lieu_ghep, df)
 
-        cac_ngay_cuoi_tuan = cau_hinh["phan_tich"]["cuoi_tuan"]
+            assert len(ket_qua) == 1
+            assert ket_qua["loai_ngay"].iloc[0] == loai_ngay_mong_doi
 
-        assert 5 in cac_ngay_cuoi_tuan
-        assert dong["loai_ngay"].iloc[0] == "cuoi_tuan"
+    def test_tinh_khung_gio(self):
+        """Kiem tra phan loai khung gio va cac moc bien."""
+        ket_qua = du_lieu_phan_tich()
 
-    def test_tinh_khung_gio(self, cau_hinh, du_lieu_phan_tich):
-        """Kiem tra phan loai khung gio theo gio dia phuong."""
+        cac_truong_hop = [
+            ("2021-01-16 12:00:00", "chieu_toi_dem"),
+            ("2021-01-16 13:00:00", "ban_ngay"),
+            ("2021-01-16 21:00:00", "ban_ngay"),
+            ("2021-01-16 22:00:00", "chieu_toi_dem"),
+        ]
 
-        ket_qua = du_lieu_phan_tich
+        for thoi_gian, khung_mong_doi in cac_truong_hop:
+            gio = pd.Timestamp(thoi_gian, tz="UTC")
 
-        gio = pd.Timestamp("2021-01-16 13:00:00", tz="UTC")
+            dong = ket_qua[(ket_qua["quan"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio)]
 
-        dong = ket_qua[(ket_qua["quan"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio)]
-
-        assert len(dong) == 1
-
-        # Gio dia phuong la 08:00.
-        cac_khung = cau_hinh["phan_tich"]["khung_gio"]
-
-        khung_mong_doi = []
-
-        for ten, khoang in cac_khung.items():
-            tu_gio = khoang["tu_gio"]
-            den_gio = khoang["den_gio"]
-
-            if tu_gio <= den_gio:
-                if tu_gio <= 8 <= den_gio:
-                    khung_mong_doi.append(ten)
-            else:
-                if 8 >= tu_gio or 8 <= den_gio:
-                    khung_mong_doi.append(ten)
-
-        assert len(khung_mong_doi) == 1
-        assert dong["khung_gio"].iloc[0] == khung_mong_doi[0]
+            assert len(dong) == 1
+            assert dong["khung_gio"].iloc[0] == khung_mong_doi
