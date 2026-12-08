@@ -86,7 +86,7 @@ phan_loai_thoi_tiet:
   kho_rao:
     # Nếu không đủ dữ liệu để xác nhận toàn bộ khoảng thời gian trước đó không có mưa hoặc tuyết,
     # phân loại là KHONG_XAC_DINH.
-    yeu_cau_du_lich_su_kho: true
+    yeu_cau_du_lich_su_kho: false
 
 xu_ly_quan:
   cot_quan: quan
