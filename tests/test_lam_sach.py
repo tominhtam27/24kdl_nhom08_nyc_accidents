@@ -525,8 +525,12 @@ class TestLamSachThoiTiet:
         gio_mua = pd.to_datetime(1610780400, unit="s", utc=True)
         gio_sau_mua = pd.to_datetime(1610784000, unit="s", utc=True)
 
-        dong_mua = ket_qua[(ket_qua["borough"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio_mua)]
-        dong_sau_mua = ket_qua[(ket_qua["borough"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio_sau_mua)]
+        dong_mua = ket_qua[
+            (ket_qua["borough"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio_mua)
+        ]
+        dong_sau_mua = ket_qua[
+            (ket_qua["borough"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio_sau_mua)
+        ]
 
         assert len(dong_mua) == 1
         assert len(dong_sau_mua) == 1
@@ -566,7 +570,7 @@ class TestLamSachThoiTiet:
         lam_sach = lam_sach_thoi_tiet()
         ket_qua = lam_sach.xu_ly(du_lieu.copy())
 
-        # Gio Brooklyn bi thieu do timestamp trung.
+        # Kiem tra gio thoi tiet khong co ban ghi Brooklyn.
         gio = pd.to_datetime(1610798400, unit="s", utc=True)
 
         dong = ket_qua[ket_qua["gio_utc"] == gio]
@@ -776,7 +780,7 @@ class TestTaoBangPhanTich:
 
     def test_tinh_khung_gio(self):
         """Kiem tra phan loai khung gio va cac moc bien."""
-        ket_qua = du_lieu_phan_tich()
+        _, thoi_tiet, du_lieu_ghep = du_lieu_sach()
 
         cac_truong_hop = [
             ("2021-01-16 12:00:00", "chieu_toi_dem"),
@@ -785,10 +789,13 @@ class TestTaoBangPhanTich:
             ("2021-01-16 22:00:00", "chieu_toi_dem"),
         ]
 
+        tao_bang = TaoBangPhanTich(cau_hinh())
+
         for thoi_gian, khung_mong_doi in cac_truong_hop:
-            gio = pd.Timestamp(thoi_gian, tz="UTC")
+            df = thoi_tiet.iloc[[0]].copy()
+            df["gio_utc"] = pd.Timestamp(thoi_gian, tz="UTC")
 
-            dong = ket_qua[(ket_qua["quan"] == "MANHATTAN") & (ket_qua["gio_utc"] == gio)]
+            ket_qua = tao_bang.xu_ly(du_lieu_ghep, df)
 
-            assert len(dong) == 1
-            assert dong["khung_gio"].iloc[0] == khung_mong_doi
+            assert len(ket_qua) == 1
+            assert ket_qua["khung_gio"].iloc[0] == khung_mong_doi
