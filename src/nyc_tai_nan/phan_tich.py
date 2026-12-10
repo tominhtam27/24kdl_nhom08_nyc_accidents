@@ -42,8 +42,6 @@ class TongHopThoiTiet:
         cau_hinh: muc 'phan_tich' cua cau_hinh.yaml.
     """
 
-    COT_KIEM_SOAT = ["quan", "nam", "mua", "loai_ngay", "khung_gio"]
-
     def __init__(self, df: pd.DataFrame, cau_hinh: Mapping) -> None:
         """Khoi tao doi tuong voi du lieu va cau hinh phan tich."""
         self.df = df.copy()
@@ -53,6 +51,7 @@ class TongHopThoiTiet:
         self.nhom_goc = cau_hinh["nhom_goc"]
         self.nhom_bao_cao = dict(cau_hinh["nhom_bao_cao"])
         self.nguong = cau_hinh["so_gio_toi_thieu_moi_o"]
+        self.cot_kiem_soat = ["quan", "nam", "mua", "loai_ngay", "khung_gio"]
 
     def _kiem_tra_cot_bat_buoc(self, df: pd.DataFrame, cac_cot: list[str]) -> None:
         """Kiem tra cac cot bat buoc trong DataFrame."""
@@ -66,11 +65,11 @@ class TongHopThoiTiet:
 
     def _kiem_tra_du_lieu_dau_vao(self, cac_cot: list[str]) -> None:
         """Kiem tra cac dieu kien hop le cua du lieu truoc khi phan tich."""
-        cac_cot_bat_buoc = cac_cot + ["quan", "gio_utc", self.cot_so_vu]
-        self._kiem_tra_cot_bat_buoc(self.df, cac_cot_bat_buoc)
-
         if self.df.empty:
             raise BangRongError("DataFrame khong co du lieu")
+
+        cac_cot_bat_buoc = cac_cot + ["quan", "gio_utc", self.cot_so_vu]
+        self._kiem_tra_cot_bat_buoc(self.df, cac_cot_bat_buoc)
 
         if self.df.duplicated(subset=["quan", "gio_utc"]).any():
             raise LoiDuAnError("Trung khoa quan-gio UTC")
@@ -90,7 +89,7 @@ class TongHopThoiTiet:
     def _gan_nhom_bao_cao(self) -> pd.DataFrame:
         """Chuyen cac nhom thoi tiet chi tiet thanh cac nhom phuc vu bao cao."""
         self._kiem_tra_du_lieu_dau_vao(
-            self.COT_KIEM_SOAT + ["gio_utc", "nhom_thoi_tiet", self.cot_so_vu]
+            self.cot_kiem_soat + ["gio_utc", "nhom_thoi_tiet", self.cot_so_vu]
         )
 
         df = self.df.copy()
@@ -191,7 +190,7 @@ class TongHopThoiTiet:
 
         df = df[df["nhom"].isin(cac_nhom)]
 
-        cac_cot = self.COT_KIEM_SOAT + ["nhom"]
+        cac_cot = self.cot_kiem_soat + ["nhom"]
 
         self._kiem_tra_cot_bat_buoc(df, cac_cot)
 
@@ -211,7 +210,7 @@ class TongHopThoiTiet:
 
         # Tach nhom gio kho.
         df_kho = df[df["nhom"] == self.nhom_goc][
-            self.COT_KIEM_SOAT + ["tong_so_vu", "so_gio_quan_sat"]
+            self.cot_kiem_soat + ["tong_so_vu", "so_gio_quan_sat"]
         ].rename(
             columns={"tong_so_vu": "tong_so_vu_kho", "so_gio_quan_sat": "so_gio_kho"}
         )
@@ -221,7 +220,7 @@ class TongHopThoiTiet:
 
         # Ghep voi nhom kho trong cung o kiem soat.
         ket_qua = df_so_sanh.merge(
-            df_kho, on=self.COT_KIEM_SOAT, how="inner", validate="many_to_one"
+            df_kho, on=self.cot_kiem_soat, how="inner", validate="many_to_one"
         )
 
         # Loc cac o du dieu kien.
@@ -275,6 +274,16 @@ class TongHopThoiTiet:
         if theo is None:
             theo = []
 
+        if not isinstance(theo, list):
+            raise TypeError("theo phai la danh sach ten cot")
+
+        if len(theo) != len(set(theo)):
+            raise ValueError("Danh sach cot phan nhom bi trung")
+
+        for cot in theo:
+            if cot not in self.cot_kiem_soat:
+                raise ValueError(f"Cot {cot} khong hop le")
+
         ket_qua = self._tong_hop_cac_o(df, theo)
         ket_qua = self._tinh_chenh_phan_tram(ket_qua)
 
@@ -315,7 +324,7 @@ class TongHopThoiTiet:
             raise ValueError("Danh sach cot phan nhom bi trung")
 
         for cot in theo:
-            if cot not in self.COT_KIEM_SOAT:
+            if cot not in self.cot_kiem_soat:
                 raise ValueError(f"Cot {cot} khong hop le")
 
         df = self.doi_chieu_theo_o()
@@ -411,7 +420,7 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
         df: bang du lieu da lam sach.
 
     Tra ve:
-        Tu dien tu 3 khoa tro len, moi khoa la mot so hoac mot chuoi tra loi.
+        Tu dien chua cac chi so tra loi cau hoi phan tich.
     """
     cau_hinh = CauHinh.tu_tep_yaml()["phan_tich"]
     ket_qua = TongHopThoiTiet(df, cau_hinh).tong_hop_ket_qua_phan_tich()
