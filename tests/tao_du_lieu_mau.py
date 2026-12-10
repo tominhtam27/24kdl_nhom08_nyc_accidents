@@ -1,14 +1,19 @@
-"""Tao 2 tep du lieu GIA LAP de kiem thu du an NYC Accidents
+"""Tao 3 tep du lieu GIA LAP de kiem thu du an NYC Accidents
 
 Tao:
     tests/du_lieu_mau/tai_nan_mau.csv
     tests/du_lieu_mau/thoi_tiet_mau.json
+    tests/du_lieu_mau/du_lieu_phan_tich_tinh_tay.csv
 
 Du lieu chi phuc vu kiem thu, khong phai so lieu quan trac NYC.
 """
 
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pandas as pd
 
 # THU MUC LUU FILE
 ROOT = Path(__file__).resolve().parents[1]
@@ -1213,261 +1218,141 @@ def tao_file_thoi_tiet():
 
 
 # TAO FILE CSV DU LIEU SAU LAM SACH GIA LAP
-def tao_file_du_lieu_phan_tich():
-    """Tao file CSV du lieu phan tich gia lap gom 240 dong, 11 cot."""
+NY = ZoneInfo("America/New_York")
+SO_GIO_MOI_O = 120
+DICH_GIUA_HAI_QUAN = 48
 
-    tieu_de = "quan,gio_utc,gio_local,nam,mua,loai_ngay,khung_gio,nhom_thoi_tiet,so_vu,so_nguoi_bi_thuong,so_nguoi_tu_vong"
-    du_lieu_phan_tich = [
-        "MANHATTAN,2021-01-04 13:00:00+00:00,2021-01-04 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-04 14:00:00+00:00,2021-01-04 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-04 15:00:00+00:00,2021-01-04 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-04 16:00:00+00:00,2021-01-04 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-04 17:00:00+00:00,2021-01-04 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-04 18:00:00+00:00,2021-01-04 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-04 19:00:00+00:00,2021-01-04 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-04 20:00:00+00:00,2021-01-04 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-04 21:00:00+00:00,2021-01-04 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 13:00:00+00:00,2021-01-05 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 14:00:00+00:00,2021-01-05 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 15:00:00+00:00,2021-01-05 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 16:00:00+00:00,2021-01-05 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 17:00:00+00:00,2021-01-05 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 18:00:00+00:00,2021-01-05 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 19:00:00+00:00,2021-01-05 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 20:00:00+00:00,2021-01-05 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-05 21:00:00+00:00,2021-01-05 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-06 13:00:00+00:00,2021-01-06 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-06 14:00:00+00:00,2021-01-06 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-06 15:00:00+00:00,2021-01-06 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-06 16:00:00+00:00,2021-01-06 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-06 17:00:00+00:00,2021-01-06 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-06 18:00:00+00:00,2021-01-06 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,2,1,0",
-        "MANHATTAN,2021-01-06 19:00:00+00:00,2021-01-06 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-06 20:00:00+00:00,2021-01-06 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-06 21:00:00+00:00,2021-01-06 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 13:00:00+00:00,2021-01-07 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 14:00:00+00:00,2021-01-07 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 15:00:00+00:00,2021-01-07 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 16:00:00+00:00,2021-01-07 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 17:00:00+00:00,2021-01-07 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 18:00:00+00:00,2021-01-07 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 19:00:00+00:00,2021-01-07 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 20:00:00+00:00,2021-01-07 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-07 21:00:00+00:00,2021-01-07 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 13:00:00+00:00,2021-01-08 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 14:00:00+00:00,2021-01-08 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 15:00:00+00:00,2021-01-08 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 16:00:00+00:00,2021-01-08 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 17:00:00+00:00,2021-01-08 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 18:00:00+00:00,2021-01-08 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 19:00:00+00:00,2021-01-08 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 20:00:00+00:00,2021-01-08 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-08 21:00:00+00:00,2021-01-08 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-11 13:00:00+00:00,2021-01-11 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-11 14:00:00+00:00,2021-01-11 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-11 15:00:00+00:00,2021-01-11 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,4,3,1",
-        "MANHATTAN,2021-01-11 16:00:00+00:00,2021-01-11 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-11 17:00:00+00:00,2021-01-11 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-11 18:00:00+00:00,2021-01-11 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-11 19:00:00+00:00,2021-01-11 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-11 20:00:00+00:00,2021-01-11 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-11 21:00:00+00:00,2021-01-11 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 13:00:00+00:00,2021-01-12 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 14:00:00+00:00,2021-01-12 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 15:00:00+00:00,2021-01-12 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 16:00:00+00:00,2021-01-12 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 17:00:00+00:00,2021-01-12 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 18:00:00+00:00,2021-01-12 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 19:00:00+00:00,2021-01-12 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 20:00:00+00:00,2021-01-12 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-12 21:00:00+00:00,2021-01-12 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 13:00:00+00:00,2021-01-13 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 14:00:00+00:00,2021-01-13 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 15:00:00+00:00,2021-01-13 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 16:00:00+00:00,2021-01-13 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 17:00:00+00:00,2021-01-13 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 18:00:00+00:00,2021-01-13 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 19:00:00+00:00,2021-01-13 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 20:00:00+00:00,2021-01-13 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-13 21:00:00+00:00,2021-01-13 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,6,4,1",
-        "MANHATTAN,2021-01-14 13:00:00+00:00,2021-01-14 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-14 14:00:00+00:00,2021-01-14 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-14 15:00:00+00:00,2021-01-14 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-14 16:00:00+00:00,2021-01-14 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-14 17:00:00+00:00,2021-01-14 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-14 18:00:00+00:00,2021-01-14 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-14 19:00:00+00:00,2021-01-14 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-14 20:00:00+00:00,2021-01-14 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-14 21:00:00+00:00,2021-01-14 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 13:00:00+00:00,2021-01-15 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 14:00:00+00:00,2021-01-15 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 15:00:00+00:00,2021-01-15 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 16:00:00+00:00,2021-01-15 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 17:00:00+00:00,2021-01-15 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 18:00:00+00:00,2021-01-15 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 19:00:00+00:00,2021-01-15 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 20:00:00+00:00,2021-01-15 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-15 21:00:00+00:00,2021-01-15 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-18 13:00:00+00:00,2021-01-18 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-18 14:00:00+00:00,2021-01-18 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-18 15:00:00+00:00,2021-01-18 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-18 16:00:00+00:00,2021-01-18 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-18 17:00:00+00:00,2021-01-18 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-18 18:00:00+00:00,2021-01-18 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,1,0,0",
-        "MANHATTAN,2021-01-18 19:00:00+00:00,2021-01-18 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-18 20:00:00+00:00,2021-01-18 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-18 21:00:00+00:00,2021-01-18 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 13:00:00+00:00,2021-01-19 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 14:00:00+00:00,2021-01-19 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 15:00:00+00:00,2021-01-19 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 16:00:00+00:00,2021-01-19 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 17:00:00+00:00,2021-01-19 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 18:00:00+00:00,2021-01-19 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 19:00:00+00:00,2021-01-19 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 20:00:00+00:00,2021-01-19 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-19 21:00:00+00:00,2021-01-19 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 13:00:00+00:00,2021-01-20 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 14:00:00+00:00,2021-01-20 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 15:00:00+00:00,2021-01-20 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 16:00:00+00:00,2021-01-20 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 17:00:00+00:00,2021-01-20 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 18:00:00+00:00,2021-01-20 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 19:00:00+00:00,2021-01-20 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 20:00:00+00:00,2021-01-20 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-20 21:00:00+00:00,2021-01-20 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-21 13:00:00+00:00,2021-01-21 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-21 14:00:00+00:00,2021-01-21 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "MANHATTAN,2021-01-21 15:00:00+00:00,2021-01-21 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,3,2,0",
-        "BROOKLYN,2021-01-04 13:00:00+00:00,2021-01-04 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-04 14:00:00+00:00,2021-01-04 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-04 15:00:00+00:00,2021-01-04 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-04 16:00:00+00:00,2021-01-04 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-04 17:00:00+00:00,2021-01-04 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-04 18:00:00+00:00,2021-01-04 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-04 19:00:00+00:00,2021-01-04 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-04 20:00:00+00:00,2021-01-04 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-04 21:00:00+00:00,2021-01-04 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 13:00:00+00:00,2021-01-05 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 14:00:00+00:00,2021-01-05 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 15:00:00+00:00,2021-01-05 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 16:00:00+00:00,2021-01-05 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 17:00:00+00:00,2021-01-05 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 18:00:00+00:00,2021-01-05 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 19:00:00+00:00,2021-01-05 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 20:00:00+00:00,2021-01-05 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-05 21:00:00+00:00,2021-01-05 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-06 13:00:00+00:00,2021-01-06 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-06 14:00:00+00:00,2021-01-06 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-06 15:00:00+00:00,2021-01-06 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-06 16:00:00+00:00,2021-01-06 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-06 17:00:00+00:00,2021-01-06 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-06 18:00:00+00:00,2021-01-06 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Kho_rao,3,2,0",
-        "BROOKLYN,2021-01-06 19:00:00+00:00,2021-01-06 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-06 20:00:00+00:00,2021-01-06 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-06 21:00:00+00:00,2021-01-06 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 13:00:00+00:00,2021-01-07 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 14:00:00+00:00,2021-01-07 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 15:00:00+00:00,2021-01-07 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 16:00:00+00:00,2021-01-07 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 17:00:00+00:00,2021-01-07 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 18:00:00+00:00,2021-01-07 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 19:00:00+00:00,2021-01-07 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 20:00:00+00:00,2021-01-07 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-07 21:00:00+00:00,2021-01-07 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 13:00:00+00:00,2021-01-08 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 14:00:00+00:00,2021-01-08 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 15:00:00+00:00,2021-01-08 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 16:00:00+00:00,2021-01-08 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 17:00:00+00:00,2021-01-08 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 18:00:00+00:00,2021-01-08 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 19:00:00+00:00,2021-01-08 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 20:00:00+00:00,2021-01-08 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-08 21:00:00+00:00,2021-01-08 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-11 13:00:00+00:00,2021-01-11 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-11 14:00:00+00:00,2021-01-11 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-11 15:00:00+00:00,2021-01-11 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_nhe,5,4,1",
-        "BROOKLYN,2021-01-11 16:00:00+00:00,2021-01-11 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-11 17:00:00+00:00,2021-01-11 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-11 18:00:00+00:00,2021-01-11 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-11 19:00:00+00:00,2021-01-11 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-11 20:00:00+00:00,2021-01-11 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-11 21:00:00+00:00,2021-01-11 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 13:00:00+00:00,2021-01-12 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 14:00:00+00:00,2021-01-12 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 15:00:00+00:00,2021-01-12 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 16:00:00+00:00,2021-01-12 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 17:00:00+00:00,2021-01-12 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 18:00:00+00:00,2021-01-12 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 19:00:00+00:00,2021-01-12 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 20:00:00+00:00,2021-01-12 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-12 21:00:00+00:00,2021-01-12 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 13:00:00+00:00,2021-01-13 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 14:00:00+00:00,2021-01-13 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 15:00:00+00:00,2021-01-13 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 16:00:00+00:00,2021-01-13 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 17:00:00+00:00,2021-01-13 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 18:00:00+00:00,2021-01-13 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 19:00:00+00:00,2021-01-13 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 20:00:00+00:00,2021-01-13 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-13 21:00:00+00:00,2021-01-13 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Mua_vua_lon,7,5,1",
-        "BROOKLYN,2021-01-14 13:00:00+00:00,2021-01-14 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-14 14:00:00+00:00,2021-01-14 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-14 15:00:00+00:00,2021-01-14 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-14 16:00:00+00:00,2021-01-14 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-14 17:00:00+00:00,2021-01-14 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-14 18:00:00+00:00,2021-01-14 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-14 19:00:00+00:00,2021-01-14 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-14 20:00:00+00:00,2021-01-14 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-14 21:00:00+00:00,2021-01-14 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 13:00:00+00:00,2021-01-15 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 14:00:00+00:00,2021-01-15 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 15:00:00+00:00,2021-01-15 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 16:00:00+00:00,2021-01-15 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 17:00:00+00:00,2021-01-15 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 18:00:00+00:00,2021-01-15 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 19:00:00+00:00,2021-01-15 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 20:00:00+00:00,2021-01-15 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-15 21:00:00+00:00,2021-01-15 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-18 13:00:00+00:00,2021-01-18 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-18 14:00:00+00:00,2021-01-18 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-18 15:00:00+00:00,2021-01-18 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-18 16:00:00+00:00,2021-01-18 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-18 17:00:00+00:00,2021-01-18 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-18 18:00:00+00:00,2021-01-18 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Tuyet_Bang,2,0,0",
-        "BROOKLYN,2021-01-18 19:00:00+00:00,2021-01-18 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-18 20:00:00+00:00,2021-01-18 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-18 21:00:00+00:00,2021-01-18 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 13:00:00+00:00,2021-01-19 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 14:00:00+00:00,2021-01-19 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 15:00:00+00:00,2021-01-19 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 16:00:00+00:00,2021-01-19 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 17:00:00+00:00,2021-01-19 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 18:00:00+00:00,2021-01-19 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 19:00:00+00:00,2021-01-19 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 20:00:00+00:00,2021-01-19 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-19 21:00:00+00:00,2021-01-19 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 13:00:00+00:00,2021-01-20 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 14:00:00+00:00,2021-01-20 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 15:00:00+00:00,2021-01-20 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 16:00:00+00:00,2021-01-20 11:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 17:00:00+00:00,2021-01-20 12:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 18:00:00+00:00,2021-01-20 13:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 19:00:00+00:00,2021-01-20 14:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 20:00:00+00:00,2021-01-20 15:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-20 21:00:00+00:00,2021-01-20 16:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-21 13:00:00+00:00,2021-01-21 08:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-21 14:00:00+00:00,2021-01-21 09:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
-        "BROOKLYN,2021-01-21 15:00:00+00:00,2021-01-21 10:00:00-05:00,2021,dong,ngay_thuong,ban_ngay,Sau_mua,4,3,1",
+# Chuoi nhom co 120 gio; SO_VU quy dinh so vu tung gio cua moi quan.
+CHUOI_NHOM = (
+    ["Kho_rao"] * 24
+    + ["Mua_nhe"] * 24
+    + ["Mua_vua"] * 12
+    + ["Mua_lon"] * 12
+    + ["Tuyet_Bang"] * 24
+    + ["Sau_mua"] * 24
+)
+SO_VU = {
+    "MANHATTAN": {
+        "Kho_rao": [2],
+        "Mua_nhe": [3],
+        "Mua_vua": [1],
+        "Mua_lon": [2],
+        "Tuyet_Bang": [2] * 12 + [0] * 12,
+        "Sau_mua": [2] * 12 + [3] * 12,
+    },
+    "BROOKLYN": {
+        "Kho_rao": [4],
+        "Mua_nhe": [5],
+        "Mua_vua": [6],
+        "Mua_lon": [8],
+        "Tuyet_Bang": [2],
+        "Sau_mua": [3],
+    },
+}
+
+
+def cac_gio_cua_o(loai_ngay: str, khung_gio: str) -> list[datetime]:
+    """120 gio dau tien (gio dia phuong, tu 01/01/2021) thuoc o da cho."""
+    ket_qua = []
+    gio = datetime(2021, 1, 1, tzinfo=NY)
+    while len(ket_qua) < SO_GIO_MOI_O:
+        cuoi_tuan = gio.weekday() in (5, 6)
+        ban_ngay = 8 <= gio.hour <= 16
+        if cuoi_tuan == (loai_ngay == "cuoi_tuan") and ban_ngay == (
+            khung_gio == "ban_ngay"
+        ):
+            ket_qua.append(gio)
+        gio = (gio.astimezone(timezone.utc) + timedelta(hours=1)).astimezone(NY)
+    return ket_qua
+
+
+def tao_bang_phan_tich() -> pd.DataFrame:
+    """Tao bang quan-gio mau co so vu va thuong vong gia lap.
+
+    Hai quan, bon o theo loai ngay va khung gio, moi o co 120 gio.
+    Tong 960 dong, 2976 vu, 1824 nguoi bi thuong, 20 nguoi tu vong.
+    Moi nhom bao cao co 192 quan-gio du dieu kien voi nguong 12.
+    """
+    dong = []
+    for loai_ngay in ("ngay_thuong", "cuoi_tuan"):
+        for khung_gio in ("ban_ngay", "chieu_toi_dem"):
+            dem_nhom = {}
+            for quan, cac_nhom in SO_VU.items():
+                dem_nhom[quan] = dict.fromkeys(cac_nhom, 0)
+            for vi_tri, gio in enumerate(cac_gio_cua_o(loai_ngay, khung_gio)):
+                for chi_so_quan, quan in enumerate(SO_VU):
+                    nhom = CHUOI_NHOM[
+                        (vi_tri + chi_so_quan * DICH_GIUA_HAI_QUAN) % SO_GIO_MOI_O
+                    ]
+                    thu_tu = dem_nhom[quan][nhom]
+                    dem_nhom[quan][nhom] += 1
+                    mau = SO_VU[quan][nhom]
+                    so_vu = mau[0] if len(mau) == 1 else mau[thu_tu]
+
+                    # Gan so nguoi bi thuong gia lap de moi nhom co dap so khac nhau.
+                    if nhom in ("Kho_rao", "Mua_nhe", "Mua_vua"):
+                        bi_thuong = so_vu // 2
+                    elif nhom == "Sau_mua":
+                        bi_thuong = max(so_vu - 1, 0)
+                    else:
+                        bi_thuong = so_vu
+
+                    # Chi gan 1 nguoi tu vong tai lan dau cua mot so nhom trong moi o.
+                    tu_vong = 0
+                    if (
+                        thu_tu == 0
+                        and so_vu > 0
+                        and (
+                            nhom in ("Mua_lon", "Tuyet_Bang")
+                            or (nhom == "Mua_nhe" and quan == "BROOKLYN")
+                        )
+                    ):
+                        tu_vong = 1
+
+                    dong.append(
+                        {
+                            "quan": quan,
+                            "gio_utc": gio.astimezone(timezone.utc),
+                            "gio_local": gio,
+                            "so_vu": so_vu,
+                            "so_nguoi_bi_thuong": bi_thuong,
+                            "so_nguoi_tu_vong": tu_vong,
+                            "nhom_thoi_tiet": nhom,
+                            "nam": gio.year,
+                            "mua": "dong",
+                            "loai_ngay": loai_ngay,
+                            "khung_gio": khung_gio,
+                        }
+                    )
+    bang = pd.DataFrame(dong).sort_values(["gio_utc", "quan"], ignore_index=True)
+    bang["gio_utc"] = bang["gio_utc"].astype(str)
+    bang["gio_local"] = bang["gio_local"].dt.tz_localize(None).astype(str)
+    bang = bang[
+        [
+            "quan",
+            "gio_utc",
+            "gio_local",
+            "nam",
+            "mua",
+            "loai_ngay",
+            "khung_gio",
+            "nhom_thoi_tiet",
+            "so_vu",
+            "so_nguoi_bi_thuong",
+            "so_nguoi_tu_vong",
+        ]
     ]
+    return bang
 
+
+def tao_file_du_lieu_phan_tich():
+    """Tao file CSV du lieu phan tich gia lap gom 960 dong, 11 cot."""
+    bang = tao_bang_phan_tich()
     file_ra = THU_MUC_MAU / "du_lieu_phan_tich_tinh_tay.csv"
+    bang.to_csv(file_ra, index=False, encoding="utf-8-sig", lineterminator="\n")
 
-    with open(file_ra, "w", encoding="utf-8-sig") as f:
-        f.write(tieu_de + "\n")
-        f.writelines(dong + "\n" for dong in du_lieu_phan_tich)
-
-    print("=== Da tao du_lieu_phan_tich_mau.csv ===")
-    print("So dong du lieu:", len(du_lieu_phan_tich))
+    print("=== Da tao du_lieu_phan_tich_tinh_tay.csv ===")
+    print("So dong du lieu:", len(bang))
     print("Dung luong:", file_ra.stat().st_size, "bytes")
 
 
