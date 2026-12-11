@@ -114,6 +114,7 @@ xu_ly_quan:
 
 phan_tich:
   cot_so_vu: so_vu
+  cot_thuong_vong: [so_nguoi_bi_thuong, so_nguoi_tu_vong]  # Cột trong bảng quận-giờ.
   nhom_goc: Kho_rao  # Nhóm so sánh (mốc 0%).
   nhom_bao_cao:
     Mua_nhe: [Mua_nhe]
@@ -138,20 +139,30 @@ bieu_do:
     theo_khung_gio: [12, 6]
     theo_loai_ngay: [12, 6]
     so_gio_quan_sat: [10, 6]
+    bi_thuong_moi_vu: [10, 6]
+    tu_vong_tren_1000_vu: [10, 6]
 
   ten_tep:
     chenh_lech_thoi_tiet: "h1_chenh_lech_thoi_tiet.png"
     theo_khung_gio: "h2_theo_khung_gio.png"
     theo_loai_ngay: "h3_theo_loai_ngay.png"
     so_gio_quan_sat: "h4_so_gio_quan_sat.png"
+    bi_thuong_moi_vu: "h5_bi_thuong_moi_vu.png"
+    tu_vong_tren_1000_vu: "h6_tu_vong_tren_1000_vu.png"
 
   tieu_de:
     chenh_lech_thoi_tiet: "Chênh lệch số vụ tai nạn theo thời tiết so với giờ khô"
     theo_khung_gio: "Chênh lệch theo khung giờ so với giờ khô"
     theo_loai_ngay: "Chênh lệch theo loại ngày so với giờ khô"
     so_gio_quan_sat: "Số giờ quan sát đủ điều kiện so sánh theo thời tiết"
+    bi_thuong_moi_vu: "Số người bị thương trung bình mỗi vụ theo thời tiết"
+    tu_vong_tren_1000_vu: "Số người tử vong trên 1.000 vụ theo thời tiết"
 
   thu_tu_nhom: [Mua_nhe, Mua_vua_lon, Tuyet]
+
+  thu_tu_gia_tri:  # Thứ tự các cụm cột khi tách theo khung giờ / loại ngày.
+    khung_gio: [ban_ngay, chieu_toi_dem]
+    loai_ngay: [ngay_thuong, cuoi_tuan]
 
   mau:  # Mỗi nhóm có một màu cố định cho cả bốn hình.
     Mua_nhe: "#43AA8B"
@@ -176,6 +187,12 @@ bieu_do:
     chenh_phan_tram: "Chênh lệch số vụ mỗi quận-giờ so với giờ khô (%)"
     so_gio: "Số quận-giờ quan sát"
     moc_gio_kho: "Mốc giờ khô (0%)"
+    don_vi_quan_sat: "quận-giờ"
+    don_vi_so_vu: "vụ"
+    khong_o_nao_du_dieu_kien: "Không có ô nào đủ điều kiện so sánh"
+    khong_du_thuong_vong: "Không đủ dữ liệu thương vong"
+    so_nguoi_bi_thuong_moi_vu: "Số người bị thương trung bình mỗi vụ"
+    so_nguoi_tu_vong_tren_1000_vu: "Số người tử vong trên 1.000 vụ"
 
   phong_cach:  # Bảng màu cho các thành phần trình bày của biểu đồ.
     nen: "#FFFFFF"

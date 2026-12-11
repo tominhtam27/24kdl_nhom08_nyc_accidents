@@ -1,4 +1,3 @@
-
 # Xu ly va phan tich du lieu
 pandas>=2.2.0
 numpy>=1.26.0
@@ -11,6 +10,9 @@ PyYAML>=6.0
 
 # Ho tro mui gio IANA tren Windows
 tzdata>=2024.1
+
+# Xac dinh quan tu toa do (spatial join voi ranh gioi hanh chinh NYC)
+geopandas>=0.14.0
 
 # Truc quan hoa du lieu
 matplotlib>=3.8.0
