@@ -7,7 +7,12 @@ from collections.abc import Mapping
 import pandas as pd
 
 from .cau_hinh import CauHinh
-from .lop_co_so import BangRongError, LoiDuAnError, ThieuCotError
+from .lop_co_so import (
+    BangRongError,
+    CotToanThieuError,
+    LoiDuAnError,
+    ThieuCotError,
+)
 
 
 class KetQuaPhanTich:
@@ -70,6 +75,10 @@ class TongHopThoiTiet:
 
         cac_cot_bat_buoc = cac_cot + ["quan", "gio_utc", self.cot_so_vu]
         self._kiem_tra_cot_bat_buoc(self.df, cac_cot_bat_buoc)
+
+        for cot in cac_cot_bat_buoc:
+            if self.df[cot].isna().all():
+                raise CotToanThieuError(f"Cot {cot} chi chua gia tri thieu")
 
         if self.df.duplicated(subset=["quan", "gio_utc"]).any():
             raise LoiDuAnError("Trung khoa quan-gio UTC")
@@ -171,10 +180,10 @@ class TongHopThoiTiet:
     def thong_ke_theo_nhom(self, theo: list[str]) -> pd.DataFrame:
         """Tong hop so vu, so gio va so vu trung binh moi gio theo cac cot tuy chon."""
         if not isinstance(theo, list):
-            raise TypeError("theo phai la danh sach ten cot")
+            raise LoiDuAnError("theo phai la danh sach ten cot")
 
         if len(theo) != len(set(theo)):
-            raise ValueError("Danh sach cot phan nhom bi trung")
+            raise LoiDuAnError("Danh sach cot phan nhom bi trung")
 
         df = self._gan_nhom_bao_cao()
 
@@ -204,7 +213,7 @@ class TongHopThoiTiet:
             nguong = self.nguong
 
         if type(nguong) is not int or nguong < 1:
-            raise ValueError("Nguong phai la so nguyen duong")
+            raise LoiDuAnError("Nguong phai la so nguyen duong")
 
         df = self._thong_ke_o_kiem_soat()
 
@@ -275,14 +284,14 @@ class TongHopThoiTiet:
             theo = []
 
         if not isinstance(theo, list):
-            raise TypeError("theo phai la danh sach ten cot")
+            raise LoiDuAnError("theo phai la danh sach ten cot")
 
         if len(theo) != len(set(theo)):
-            raise ValueError("Danh sach cot phan nhom bi trung")
+            raise LoiDuAnError("Danh sach cot phan nhom bi trung")
 
         for cot in theo:
             if cot not in self.cot_kiem_soat:
-                raise ValueError(f"Cot {cot} khong hop le")
+                raise LoiDuAnError(f"Cot {cot} khong hop le")
 
         ket_qua = self._tong_hop_cac_o(df, theo)
         ket_qua = self._tinh_chenh_phan_tram(ket_qua)
@@ -318,14 +327,14 @@ class TongHopThoiTiet:
             theo = []
 
         if not isinstance(theo, list):
-            raise TypeError("theo phai la danh sach ten cot")
+            raise LoiDuAnError("theo phai la danh sach ten cot")
 
         if len(theo) != len(set(theo)):
-            raise ValueError("Danh sach cot phan nhom bi trung")
+            raise LoiDuAnError("Danh sach cot phan nhom bi trung")
 
         for cot in theo:
             if cot not in self.cot_kiem_soat:
-                raise ValueError(f"Cot {cot} khong hop le")
+                raise LoiDuAnError(f"Cot {cot} khong hop le")
 
         df = self.doi_chieu_theo_o()
 
@@ -387,6 +396,18 @@ class TongHopThoiTiet:
             so_gio = df_so_gio["so_gio_quan_sat"].iloc[i]
 
             ket_qua[nhom + "_so_gio_quan_sat"] = int(so_gio)
+
+        # Giu du khoa ke ca khi mot nhom khong co o hop le.
+        khung = list(self.cau_hinh["khung_gio"])
+        loai = ["ngay_thuong", "cuoi_tuan"]
+        cac_duoi = khung + loai + [f"{k}_{n}" for k in khung for n in loai]
+
+        for nhom in self.nhom_bao_cao:
+            for duoi in cac_duoi:
+                ket_qua.setdefault(
+                    f"{nhom}_{duoi}_chenh_phan_tram",
+                    float("nan"),
+                )
 
         # Xu ly gia tri NaN.
         for khoa, gia_tri in ket_qua.items():
