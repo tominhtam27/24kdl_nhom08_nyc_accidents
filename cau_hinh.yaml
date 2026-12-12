@@ -132,32 +132,31 @@ phan_tich:
     thu: [9, 10, 11]
   cuoi_tuan: [5, 6]         # thu_trong_tuan: 0 = Thu Hai
   # Nguong tinh rieng cho tung quan trong tung o (quan x nam x mua x loai_ngay x khung_gio)
-  so_gio_toi_thieu_moi_o: 24    # can >= 24 quan-gio, gio kho cung o >= 24 quan-gio va co it nhat 1 vu
+  # Can >= 12 quan-gio cua nhom thoi tiet, 
+  # >=12 quan-gio kho va co it nhat 1 vu 
+  so_gio_toi_thieu_moi_o: 12   
 
 bieu_do:
   dpi: 150
 
   kich_thuoc:           # inch: [rong, cao] 
-    chenh_lech_thoi_tiet: [10, 6]
-    theo_khung_gio: [12, 6]
-    theo_loai_ngay: [12, 6]
-    so_gio_quan_sat: [10, 6]
-    bi_thuong_moi_vu: [10, 6]
-    tu_vong_tren_1000_vu: [10, 6]
+    chenh_lech_thoi_tiet: [10, 5]
+    chenh_lech_theo_thoi_gian: [11, 5]
+    so_gio_quan_sat: [9, 5.5]
+    bi_thuong_moi_vu: [10, 5]
+    tu_vong_tren_1000_vu: [10, 5]
 
   ten_tep:
     chenh_lech_thoi_tiet: "h1_chenh_lech_thoi_tiet.png"
-    theo_khung_gio: "h2_theo_khung_gio.png"
-    theo_loai_ngay: "h3_theo_loai_ngay.png"
-    so_gio_quan_sat: "h4_so_gio_quan_sat.png"
-    bi_thuong_moi_vu: "h5_bi_thuong_moi_vu.png"
-    tu_vong_tren_1000_vu: "h6_tu_vong_tren_1000_vu.png"
+    chenh_lech_theo_thoi_gian: "h2_chenh_lech_theo_thoi_gian.png"
+    so_gio_quan_sat: "h3_so_gio_quan_sat.png"
+    bi_thuong_moi_vu: "h4_bi_thuong_moi_vu.png"
+    tu_vong_tren_1000_vu: "h5_tu_vong_tren_1000_vu.png"
 
   tieu_de:
     chenh_lech_thoi_tiet: "Chênh lệch tai nạn theo nhóm thời tiết"
-    theo_khung_gio: "Chênh lệch tai nạn theo khung giờ"
-    theo_loai_ngay: "Chênh lệch tai nạn theo loại ngày"
-    so_gio_quan_sat: "Số quận-giờ quan sát đủ điều kiện so sánh"
+    chenh_lech_theo_thoi_gian: "Chênh lệch tai nạn theo khung giờ và loại ngày"
+    so_gio_quan_sat: "Cơ cấu quận-giờ đủ điều kiện so sánh"
     bi_thuong_moi_vu: "Số người bị thương trung bình mỗi vụ theo nhóm thời tiết"
     tu_vong_tren_1000_vu: "Số người tử vong trên 1.000 vụ theo nhóm thời tiết"
 
@@ -186,14 +185,16 @@ bieu_do:
 
   nhan_truc:                
     nhom_thoi_tiet: "Nhóm thời tiết"
+    dac_diem_thoi_gian: "Đặc điểm thời gian"
     khung_gio: "Khung giờ"
     loai_ngay: "Loại ngày"
     chenh_phan_tram: "Chênh lệch số vụ mỗi quận-giờ so với giờ khô (%)"
+    muc_gio_kho: "Mức giờ khô"
     so_gio: "Số quận-giờ quan sát"
     don_vi_quan_sat: "quận-giờ"
     don_vi_so_vu: "vụ"
     khong_du_thuong_vong: "Không đủ dữ liệu thương vong"
-    khong_o_nao_du_dieu_kien: "Không có ô nào đủ điều kiện so sánh"
+    khong_du_dieu_kien: "Không đủ điều kiện so sánh"
     so_nguoi_bi_thuong_moi_vu: "Số người bị thương trung bình mỗi vụ"
     so_nguoi_tu_vong_tren_1000_vu: "Số người tử vong trên 1.000 vụ"
     moc_gio_kho: "Mốc giờ khô (0%)"
@@ -205,3 +206,5 @@ bieu_do:
     chu_phu: "#64748B"
     luoi: "#E2E8F0"
     duong_chuan: "#64748B"
+    khong_du: "#D1D5DB"
+    thang_mau_nhiet: "RdBu_r"
