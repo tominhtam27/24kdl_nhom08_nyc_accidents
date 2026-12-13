@@ -27,8 +27,11 @@ Dau ra (cac thu muc duoc tu tao neu chua co, nen chay duoc tren may moi):
     ket_qua/tom_tat.json
     ket_qua/nhat_ky.log                  (chi ghi khi chay quy trinh chinh)
     ket_qua/bang/tong_hop_theo_nhom_thoi_tiet.csv
+    ket_qua/bang/chenh_lech_chung.csv, chenh_lech_theo_khung_gio.csv,
+                 chenh_lech_theo_loai_ngay.csv, chenh_lech_theo_thoi_gian.csv,
+                 thong_ke_theo_nhom.csv   (cac bang dung de ve bieu do)
     ket_qua/bang/thong_ke_lam_sach.json, bao_cao_ghep.json
-    ket_qua/hinh/h1..h6_*.png
+    ket_qua/hinh/h1..h5_*.png            (ten tep lay tu bieu_do.ten_tep trong cau_hinh.yaml)
     ket_qua/notebook_da_chay/            (khi dung --notebook; khong sua notebook goc)
 """
 from __future__ import annotations
@@ -49,12 +52,12 @@ sys.path.insert(0, str(GOC_DU_AN / "src"))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from nyc_tai_nan.bieu_do import ve_bieu_do  # noqa: E402
+from nyc_tai_nan.bieu_do import BoVeBieuDo  # noqa: E402
 from nyc_tai_nan.cau_hinh import CauHinh  # noqa: E402
 from nyc_tai_nan.lam_sach import LamSachDuLieu, tao_bang_phan_tich  # noqa: E402
 from nyc_tai_nan.lop_co_so import LoiDuAnError, LoiNapDuLieuError  # noqa: E402
 from nyc_tai_nan.nap import nap_du_lieu  # noqa: E402
-from nyc_tai_nan.phan_tich import tong_hop, tra_loi_cau_hoi  # noqa: E402
+from nyc_tai_nan.phan_tich import TongHopThoiTiet, tong_hop, tra_loi_cau_hoi  # noqa: E402
 
 logger = logging.getLogger("chay")
 
@@ -70,11 +73,21 @@ THU_MUC_BANG = "bang"  # ket_qua/bang: bang so lieu va bao cao kiem tra
 
 
 def _json_an_toan(gia_tri: object) -> object:
-    """Chuyen kieu numpy/pandas sang kieu JSON thuan."""
+    """Chuyen kieu numpy/pandas/pathlib sang kieu JSON thuan."""
+    if isinstance(gia_tri, np.bool_):
+        return bool(gia_tri)
     if isinstance(gia_tri, np.integer):
         return int(gia_tri)
     if isinstance(gia_tri, np.floating):
         return None if np.isnan(gia_tri) else float(gia_tri)
+    if isinstance(gia_tri, np.ndarray):
+        return gia_tri.tolist()
+    if isinstance(gia_tri, (set, frozenset)):
+        return sorted(gia_tri, key=str)
+    if isinstance(gia_tri, Path):
+        return str(gia_tri)
+    if gia_tri is pd.NA or gia_tri is pd.NaT:
+        return None
     if isinstance(gia_tri, (pd.Timestamp, np.datetime64)):
         return str(gia_tri)
     raise TypeError(f"Khong ghi duoc kieu {type(gia_tri).__name__}")
@@ -141,6 +154,7 @@ def _bao_cao_ghep(cfg: CauHinh, df_ghep: pd.DataFrame) -> dict[str, int]:
     cot_quan = cfg["xu_ly_quan.cot_quan"]
     cot_nhom = cfg["phan_loai_thoi_tiet.cot_ket_qua"]
     nhan_thieu = cfg["phan_loai_thoi_tiet.nhan_khi_thieu_can_cu"]
+    nhan_quan_khong_xd = cfg["xu_ly_quan.nhan_khi_khong_xac_dinh_duoc"]
 
     bao_cao: dict[str, int] = {"tong_tai_nan": int(len(df_ghep))}
     if "gio_utc" in df_ghep:
@@ -150,7 +164,10 @@ def _bao_cao_ghep(cfg: CauHinh, df_ghep: pd.DataFrame) -> dict[str, int]:
             df_ghep["thoi_gian_dia_phuong"].isna().sum()
         )
     if cot_quan in df_ghep:
-        bao_cao["khong_xac_dinh_quan"] = int(df_ghep[cot_quan].isna().sum())
+        # Quan khong xac dinh co the la NaN hoac nhan KHONG_XAC_DINH trong cau hinh.
+        bao_cao["khong_xac_dinh_quan"] = int(
+            (df_ghep[cot_quan].isna() | df_ghep[cot_quan].eq(nhan_quan_khong_xd)).sum()
+        )
     if "quan_suy_tu_toa_do" in df_ghep:
         bao_cao["quan_suy_tu_toa_do"] = int(df_ghep["quan_suy_tu_toa_do"].sum())
     if "thieu_toa_do" in df_ghep:
@@ -164,6 +181,34 @@ def _bao_cao_ghep(cfg: CauHinh, df_ghep: pd.DataFrame) -> dict[str, int]:
             df_ghep[cot_nhom].eq(nhan_thieu).sum()
         )
     return bao_cao
+
+
+def _ghi_cac_bang_chenh_lech(
+    cfg: CauHinh, bang_phan_tich: pd.DataFrame, thu_muc_bang: Path
+) -> None:
+    """Ghi cac bang chenh lech so voi gio kho va thong ke theo nhom ra ket_qua/bang.
+
+    Day la cac bang ma bieu do su dung (cung ham cua TongHopThoiTiet), nen so lieu
+    trong tep CSV trung voi so lieu tren hinh. Mot bang loi chi bi canh bao, khong
+    lam hong cac bang con lai.
+    """
+    th = TongHopThoiTiet(bang_phan_tich, cfg["phan_tich"])
+    cot_nhom_bc = "nhom"  # ten cot nhom bao cao trong bang tong hop
+    cac_bang = {
+        "chenh_lech_chung.csv": lambda: th.tinh_chenh_lech_so_voi_gio_kho([]),
+        "chenh_lech_theo_khung_gio.csv":
+            lambda: th.tinh_chenh_lech_so_voi_gio_kho(["khung_gio"]),
+        "chenh_lech_theo_loai_ngay.csv":
+            lambda: th.tinh_chenh_lech_so_voi_gio_kho(["loai_ngay"]),
+        "chenh_lech_theo_thoi_gian.csv":
+            lambda: th.tinh_chenh_lech_so_voi_gio_kho(["khung_gio", "loai_ngay"]),
+        "thong_ke_theo_nhom.csv": lambda: th.thong_ke_theo_nhom([cot_nhom_bc]),
+    }
+    for ten_tep, tao_bang in cac_bang.items():
+        try:
+            _ghi_csv(tao_bang(), thu_muc_bang / ten_tep)
+        except LoiDuAnError as loi:
+            logger.warning("Khong ghi duoc %s: %s", ten_tep, loi)
 
 
 def _doc_bang_quan_gio(cfg: CauHinh, duong_dan: Path) -> pd.DataFrame:
@@ -255,6 +300,8 @@ def chay(
         bang_nhom = tong_hop(bang_phan_tich, [cot_nhom])
         _ghi_csv(bang_nhom, thu_muc_bang / "tong_hop_theo_nhom_thoi_tiet.csv")
 
+        _ghi_cac_bang_chenh_lech(cfg, bang_phan_tich, thu_muc_bang)
+
         tom_tat = tra_loi_cau_hoi(bang_phan_tich)
         _ghi_json(thu_muc_ket_qua / "tom_tat.json", tom_tat)
         logger.info("tom_tat.json co %d chi so", len(tom_tat))
@@ -263,7 +310,9 @@ def chay(
 
     # ---------- 4. BIEU DO ----------
     with _DongHo("4. Ve bieu do"):
-        for hinh in ve_bieu_do(bang_phan_tich, thu_muc_hinh):
+        # Truyen cfg de bieu do dung cung cau hinh voi cac buoc truoc.
+        bo_hinh = BoVeBieuDo(bang_phan_tich, thu_muc_hinh, cfg).ve_tat_ca()
+        for hinh in bo_hinh.danh_sach:
             logger.info("Da ve %s", hinh)
 
 
@@ -356,23 +405,39 @@ def kiem_tra_ket_qua(cfg: CauHinh) -> int:
     pham_vi = cfg["thoi_tiet.pham_vi"]
     so_quan = len(cfg["thoi_tiet.diem_do"])
 
+    nhan_quan_khong_xd = cfg["xu_ly_quan.nhan_khi_khong_xac_dinh_duoc"]
+    cac_quan_chuan = set(cfg["thoi_tiet.diem_do"])
+
+    cot_can = [cot_quan, "gio_utc", "gio_local", cot_nhom, "nam", "mua",
+               "loai_ngay", "khung_gio", cot_so_vu]
+    cot_thieu = [c for c in cot_can if c not in bang.columns]
+    if cot_thieu:
+        logger.error("[FAIL] %s thieu cot: %s", TEN_BANG_QUAN_GIO, cot_thieu)
+        return 1
+
     ket_qua: list[tuple[str, bool, str]] = []
 
     def them(ten: str, dat: bool, chi_tiet: str = "") -> None:
         ket_qua.append((ten, bool(dat), chi_tiet))
 
-    # 1. So dong = so quan x so gio that (da tinh DST) trong pham vi nghien cuu.
+    # 1-2. Moi quan co dung so gio that (da tinh DST) trong pham vi nghien cuu.
+    #      Nhan quan khong xac dinh (neu co) la nhom phu: duoc phep xuat hien,
+    #      nhung 5 quan chuan bat buoc phai day du.
     tu = pd.Timestamp(pham_vi["tu_ngay"]).tz_localize(mui_gio)
     den = (pd.Timestamp(pham_vi["den_ngay"]) + pd.Timedelta(days=1)).tz_localize(mui_gio)
     so_gio = len(pd.date_range(tu, den, freq="h", inclusive="left"))
-    mong_doi = so_quan * so_gio
-    them("So dong = so quan x so gio trong pham vi", len(bang) == mong_doi,
-         f"co {len(bang):,}, mong doi {mong_doi:,} ({so_quan} quan x {so_gio:,} gio)")
-
-    # 2. Moi quan du so gio nhu nhau.
     theo_quan = bang.groupby(cot_quan).size()
-    them("Moi quan co dung so gio", (theo_quan == so_gio).all() and len(theo_quan) == so_quan,
-         theo_quan.to_dict().__repr__())
+    quan_co = set(theo_quan.index)
+    quan_la = quan_co - cac_quan_chuan - {nhan_quan_khong_xd}
+    quan_thieu = cac_quan_chuan - quan_co
+    them("Chi co 5 quan chuan (+ nhan quan khong xac dinh)",
+         not quan_la and not quan_thieu,
+         f"quan la: {sorted(quan_la)}, thieu: {sorted(quan_thieu)}"
+         if (quan_la or quan_thieu) else "")
+    sai_gio = theo_quan[theo_quan != so_gio]
+    them("Moi quan co dung so gio", sai_gio.empty,
+         f"mong doi {so_gio:,} gio/quan; sai: {sai_gio.to_dict()}" if len(sai_gio)
+         else f"{len(theo_quan)} quan x {so_gio:,} gio")
 
     # 3. Khoa (quan, gio_utc) khong trung.
     them("Khong trung khoa (quan, gio_utc)",
@@ -385,7 +450,7 @@ def kiem_tra_ket_qua(cfg: CauHinh) -> int:
     them("Cac cot khoa khong thieu gia tri", not thieu, str(thieu) if thieu else "")
 
     # 5. So vu hop le.
-    so_vu = bang[cot_so_vu]
+    so_vu = bang[cot_so_vu].dropna()
     them("so_vu la so nguyen khong am", bool((so_vu >= 0).all()),
          f"tong = {int(so_vu.sum()):,}, lon nhat 1 quan-gio = {int(so_vu.max())}")
 
@@ -451,6 +516,9 @@ def _cau_hinh_log(thu_muc_ket_qua: Path, chi_tiet: bool, ghi_tep: bool) -> None:
         )
     goc = logging.getLogger()
     goc.setLevel(logging.DEBUG if chi_tiet else logging.INFO)
+    for h in list(goc.handlers):  # tranh log lap khi main() duoc goi nhieu lan
+        goc.removeHandler(h)
+        h.close()
     for h in cac_handler:
         h.setFormatter(dinh_dang)
         goc.addHandler(h)
@@ -535,6 +603,9 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         logger.warning("Da huy boi nguoi dung")
         return 130
+    except Exception:  # noqa: BLE001 - ghi day du traceback vao nhat_ky.log
+        logger.exception("Loi khong du kien")
+        return 1
 
     logger.info("Hoan tat.")
     return 0

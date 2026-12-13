@@ -12,6 +12,7 @@ PyYAML>=6.0
 tzdata>=2024.1
 
 # Xac dinh quan tu toa do (spatial join voi ranh gioi hanh chinh NYC)
+# Xu ly du lieu khong gian va suy quan tu toa do
 geopandas>=0.14.0
 
 # Truc quan hoa du lieu
