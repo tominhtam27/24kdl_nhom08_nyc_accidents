@@ -1,0 +1,22 @@
+
+# Xu ly va phan tich du lieu
+pandas>=2.2.0
+numpy>=1.26.0
+
+# Goi API thoi tiet Open-Meteo
+requests>=2.31.0
+
+# Doc cau hinh YAML
+PyYAML>=6.0
+
+# Ho tro mui gio IANA tren Windows
+tzdata>=2024.1
+
+# Truc quan hoa du lieu
+matplotlib>=3.8.0
+
+# Kiem thu chuong trinh
+pytest>=8.0.0
+
+# Xu ly du lieu khong gian va suy quan tu toa do
+geopandas==1.2.1

@@ -1,0 +1,210 @@
+# Đường dẫn được tính từ thư mục gốc của dự án.
+seed: 42
+duong_dan:
+  raw: data/raw
+  external: data/external
+  interim: data/interim
+  processed: data/processed
+  ket_qua: ket_qua
+
+# Tên tệp nằm trong thư mục raw hoặc trong thư mục mẫu được truyền cho nap_du_lieu.
+nguon_du_lieu:
+  tai_nan: traffic_accidents.csv
+  thoi_tiet: thoi_tiet_nyc_utc_v2.json
+
+nap:
+  # Tên cột gốc trong CSV tai nạn (giữ nguyên theo nguồn dữ liệu).
+  cot_quan: BOROUGH
+  cot_ngay: CRASH DATE
+  cot_gio: CRASH TIME
+  cot_vi_do: LATITUDE
+  cot_kinh_do: LONGITUDE
+
+
+thoi_tiet:
+  api_url: https://archive-api.open-meteo.com/v1/archive
+
+  # Tương thích với bộ kiểm tra cau_hinh.py.
+  mui_gio: UTC
+
+  # Cấu hình múi giờ và định dạng thời gian của API.
+  mui_gio_api: UTC
+  dinh_dang_thoi_gian: unixtime
+  mui_gio_phan_tich: America/New_York
+
+  bien_theo_gio:
+    - weather_code
+    - temperature_2m
+    - precipitation
+    - rain
+    - snowfall
+    - wind_speed_10m
+    - cloud_cover
+
+  diem_do:
+    MANHATTAN:
+      {vi_do: 40.7831, kinh_do: -73.9712}
+    BROOKLYN:
+      {vi_do: 40.6782, kinh_do: -73.9442}
+    QUEENS:
+      {vi_do: 40.7282, kinh_do: -73.7949}
+    BRONX:
+      {vi_do: 40.8448, kinh_do: -73.8648}
+    STATEN ISLAND:
+      {vi_do: 40.5795, kinh_do: -74.1502}
+
+  pham_vi:
+    tu_ngay: '2012-07-01'
+    den_ngay: '2026-10-27'
+  goi_api:
+    so_lan_thu: 4
+    timeout_giay: 45
+    cho_429_giay: 60
+    cho_toi_da_giay: 900
+    nghi_giua_nam_giay: 0.3
+
+
+phan_loai_thoi_tiet:
+  cot_mua_mm_trong_gio: luong_mua
+  cot_tuyet_cm_trong_gio: tuyet
+  cot_thoi_gian: gio_utc
+  cot_ket_qua: nhom_thoi_tiet
+  thu_tu: [Tuyet_Bang, Mua_lon, Mua_vua, Mua_nhe, Sau_mua, Kho_rao]
+  nhan_khi_thieu_can_cu: KHONG_XAC_DINH
+  # Lấy nhóm đầu tiên thỏa mãn điều kiện. Chỉ xét mưa khi lượng tuyết bằng 0.
+  tuyet_bang: {tuyet_lon_hon_cm: 0}
+  mua_lon: {mua_lon_hon_mm: 7.5}
+  mua_vua: {mua_lon_hon_mm: 2.5}
+  mua_nhe: {mua_lon_hon_mm: 0}
+  gia_tri_am_la_thieu: true
+  sau_mua:
+    # Điều kiện sau mưa: giờ hiện tại không có mưa hoặc tuyết,
+    # nhưng trong khoảng thời gian quan sát trước đó có ít nhất một giờ ghi nhận mưa hoặc tuyết.
+    so_gio_nhin_lai: 1
+    tinh_ca_tuyet: true
+    cung_nguon_thoi_tiet: true
+  kho_rao:
+    # Nếu không đủ dữ liệu để xác nhận toàn bộ khoảng thời gian trước đó không có mưa hoặc tuyết,
+    # phân loại là KHONG_XAC_DINH.
+    yeu_cau_du_lich_su_kho: false
+
+xu_ly_quan:
+  cot_quan: quan
+  cot_toa_do: [vi_do, kinh_do]
+  giu_quan_hop_le_khi_thieu_toa_do: true
+  suy_quan_tu_toa_do_khi_thieu_quan: true
+  nhan_khi_khong_xac_dinh_duoc: KHONG_XAC_DINH
+
+  pham_vi_toa_do:
+    vi_do_min: 40.477373
+    vi_do_max: 40.917662
+    kinh_do_min: -74.258748
+    kinh_do_max: -73.700009
+
+  ranh_gioi_quan:
+    tep: borough_boundaries.geojson
+    cot_ten_quan: boroname
+
+  thoi_tiet_cho_quan_khong_xac_dinh:
+    nhan_nguon: TRUNG_BINH_NYC
+    cot_gio: gio_utc
+    cac_quan: [MANHATTAN, BROOKLYN, QUEENS, BRONX, "STATEN ISLAND"]
+    cot_lay_trung_binh: [nhiet_do, luong_mua, tuyet, toc_do_gio, do_che_phu_may]
+    so_quan_hop_le_toi_thieu_moi_bien: 5
+
+phan_tich:    
+  # Don vi quan sat la quan-gio: moi dong trong bang sau lam sach la mot (quan, gio_utc)         
+  cot_so_vu: so_vu
+  cot_thuong_vong: [so_nguoi_bi_thuong, so_nguoi_tu_vong]
+  nhom_goc: Kho_rao         # nhom so sanh (moc 0%)
+  nhom_bao_cao:           
+    Mua_nhe: [Mua_nhe]
+    Mua_vua_lon: [Mua_vua, Mua_lon]
+    Tuyet: [Tuyet_Bang]
+    Sau_mua: [Sau_mua]
+  khung_gio:           
+    ban_ngay: {tu_gio: 8, den_gio: 16}
+    chieu_toi_dem: {tu_gio: 17, den_gio: 7}
+  mua:
+    dong: [12, 1, 2]
+    xuan: [3, 4, 5]
+    he: [6, 7, 8]
+    thu: [9, 10, 11]
+  cuoi_tuan: [5, 6]         # thu_trong_tuan: 0 = Thu Hai
+  # Nguong tinh rieng cho tung quan trong tung o (quan x nam x mua x loai_ngay x khung_gio)
+  # Can >= 12 quan-gio cua nhom thoi tiet, 
+  # >=12 quan-gio kho va co it nhat 1 vu 
+  so_gio_toi_thieu_moi_o: 12   
+
+bieu_do:
+  dpi: 150
+
+  kich_thuoc:           # inch: [rong, cao] 
+    chenh_lech_thoi_tiet: [10, 5]
+    chenh_lech_theo_thoi_gian: [11, 5]
+    so_gio_quan_sat: [9, 5.5]
+    bi_thuong_moi_vu: [10, 5]
+    tu_vong_tren_1000_vu: [10, 5]
+
+  ten_tep:
+    chenh_lech_thoi_tiet: "h1_chenh_lech_thoi_tiet.png"
+    chenh_lech_theo_thoi_gian: "h2_chenh_lech_theo_thoi_gian.png"
+    so_gio_quan_sat: "h3_so_gio_quan_sat.png"
+    bi_thuong_moi_vu: "h4_bi_thuong_moi_vu.png"
+    tu_vong_tren_1000_vu: "h5_tu_vong_tren_1000_vu.png"
+
+  tieu_de:
+    chenh_lech_thoi_tiet: "Chênh lệch tai nạn theo nhóm thời tiết"
+    chenh_lech_theo_thoi_gian: "Chênh lệch tai nạn theo khung giờ và loại ngày"
+    so_gio_quan_sat: "Cơ cấu quận-giờ đủ điều kiện so sánh"
+    bi_thuong_moi_vu: "Số người bị thương trung bình mỗi vụ theo nhóm thời tiết"
+    tu_vong_tren_1000_vu: "Số người tử vong trên 1.000 vụ theo nhóm thời tiết"
+
+  thu_tu_nhom: [Mua_nhe, Mua_vua_lon, Tuyet, Sau_mua] 
+  thu_tu_gia_tri:
+    khung_gio: [ban_ngay, chieu_toi_dem]
+    loai_ngay: [ngay_thuong, cuoi_tuan]
+
+  mau:
+    Mua_nhe: "#72C9B5"    # moi nhom mot mau co dinh trong tat ca bieu do
+    Mua_vua_lon: "#79A9E8"
+    Tuyet: "#B4A1E5"
+    Sau_mua: "#F5A38D"
+    Kho_rao: "#E9C46A"
+
+  nhan:                     # nhan hien thi cho gia tri trong bang
+    Mua_nhe: "Mưa nhẹ"
+    Mua_vua_lon: "Mưa vừa-lớn"
+    Tuyet: "Tuyết"
+    Sau_mua: "Sau mưa"
+    Kho_rao: "Giờ khô"
+    ban_ngay: "Ban ngày (08:00-16:00)"
+    chieu_toi_dem: "Chiều tối-đêm (17:00-07:00)"
+    ngay_thuong: "Ngày thường"
+    cuoi_tuan: "Cuối tuần"
+
+  nhan_truc:                
+    nhom_thoi_tiet: "Nhóm thời tiết"
+    dac_diem_thoi_gian: "Đặc điểm thời gian"
+    khung_gio: "Khung giờ"
+    loai_ngay: "Loại ngày"
+    chenh_phan_tram: "Chênh lệch số vụ mỗi quận-giờ so với giờ khô (%)"
+    muc_gio_kho: "Mức giờ khô"
+    so_gio: "Số quận-giờ quan sát"
+    don_vi_quan_sat: "quận-giờ"
+    don_vi_so_vu: "vụ"
+    khong_du_thuong_vong: "Không đủ dữ liệu thương vong"
+    khong_du_dieu_kien: "Không đủ điều kiện so sánh"
+    so_nguoi_bi_thuong_moi_vu: "Số người bị thương trung bình mỗi vụ"
+    so_nguoi_tu_vong_tren_1000_vu: "Số người tử vong trên 1.000 vụ"
+    moc_gio_kho: "Mốc giờ khô (0%)"
+
+  phong_cach:               # bang mau cho cac thanh phan trinh bay cua bieu do
+    nen: "#FFFFFF"
+    tieu_de: "#1E293B"
+    chu: "#334155"
+    chu_phu: "#64748B"
+    luoi: "#E2E8F0"
+    duong_chuan: "#64748B"
+    khong_du: "#D1D5DB"
+    thang_mau_nhiet: "RdBu_r"
