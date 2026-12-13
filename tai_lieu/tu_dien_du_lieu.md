@@ -538,3 +538,28 @@ Các bản ghi tai nạn có cùng quận và cùng giờ không được xem l�
 - [Module làm sạch và ghép dữ liệu](https://github.com/tominhtam27/24kdl_nhom08_nyc_accidents/blob/main/src/nyc_tai_nan/lam_sach.py).
 
 - [Notebook khảo sát dữ liệu ban đầu](https://github.com/tominhtam27/24kdl_nhom08_nyc_accidents/blob/main/notebooks/1.0-khao-sat-ban-dau.ipynb).
+
+## 10. Chữ ký 6 hàm công khai
+
+Các mô-đun của nhóm sử dụng sáu hàm dưới đây theo mục 5.2 của đề.
+
+```python
+from pathlib import Path
+import pandas as pd
+
+# nap.py
+def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame: ...
+
+# lam_sach.py
+def lam_sach(df: pd.DataFrame) -> pd.DataFrame: ...
+
+def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]: ...
+
+# phan_tich.py
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame: ...
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]: ...
+
+# bieu_do.py
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]: ...
+```
