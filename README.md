@@ -6,22 +6,42 @@ Số vụ tai nạn mỗi giờ ở NYC (2012–2026) trong giờ mưa nhẹ, m�
 
 ## 2. Nguồn dữ liệu
 
-Bộ dữ liệu nghiên cứu bao phủ thời gian địa phương từ **00:00 ngày 01/07/2012 đến 23:00 ngày 27/10/2026 tại New York**.
+Đồ án sử dụng hai nguồn dữ liệu chính độc lập là dữ liệu tai nạn giao thông và dữ liệu thời tiết lịch sử tại New York City (NYC), kết hợp với dữ liệu ranh giới hành chính để hỗ trợ khôi phục thông tin quận bị thiếu.
 
-| Dữ liệu | Tệp | Số bản ghi |
-|---|---|---:|
-| Tai nạn giao thông NYC (CSV nhóm lấy từ Hugging Face) | `data/raw/traffic_accidents.csv` | 2.301.644 |
-| Thời tiết theo giờ của 5 quận NYC – bản JSON ban đầu | `data/raw/thoi_tiet_nyc_hourly.json` | 627.840 |
-| Thời tiết theo giờ của 5 quận NYC – bản gọi API theo UTC | `data/raw/thoi_tiet_nyc_utc_v2.json` | 627.840 |
+**Phạm vi nghiên cứu:** Từ ngày 01/07/2012 đến hết ngày 27/10/2026 theo giờ địa phương New York (`America/New_York`), bao gồm năm quận: BRONX, BROOKLYN, MANHATTAN, QUEENS và STATEN ISLAND.
 
-**Thư mục tải dữ liệu chung của nhóm:**  
+| Dữ liệu | Nguồn | Tệp | Số bản ghi |
+|---|---|---|---:|
+| Tai nạn giao thông NYC | Hugging Face | `data/raw/traffic_accidents.csv` | 2.301.644 |
+| Thời tiết theo giờ của 5 quận – bản JSON ban đầu | Open-Meteo | `data/raw/thoi_tiet_nyc_hourly.json` | 627.840 |
+| Thời tiết theo giờ của 5 quận – bản gọi API theo UTC | Open-Meteo | `data/raw/thoi_tiet_nyc_utc_v2.json` | 627.840 |
+| Ranh giới hành chính | NYC Department of City Planning | `data/external/borough_boundaries.geojson` | 5 quận |
+
+**Nguồn và tài liệu tham khảo:**
+
+- Dữ liệu tai nạn giao thông: Tệp CSV gồm 29 cột được nhóm tải từ Hugging Face. URL bộ dữ liệu và giấy phép sử dụng cần được bổ sung.
+- [NYC Open Data – Motor Vehicle Collisions – Crashes](https://data.cityofnewyork.us/d/h9gi-nx95): Tài liệu tham khảo về cấu trúc và ý nghĩa các biến tai nạn giao thông.
+- [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api): Nguồn dữ liệu thời tiết lịch sử theo giờ, gồm các thông tin về nhiệt độ, lượng mưa, lượng tuyết, tốc độ gió, độ che phủ mây và mã thời tiết.
+- [NYC Borough Boundaries](https://data.cityofnewyork.us/d/wh2p-dxnf): Nguồn dữ liệu ranh giới hành chính, phục vụ việc khôi phục thông tin quận từ tọa độ địa lý.
+
+Dữ liệu tai nạn và thời tiết được ghép theo quận và giờ UTC. Đơn vị quan sát của bảng phân tích là quận – giờ.
+
+Bản `thoi_tiet_nyc_utc_v2.json` được tạo riêng để phục vụ phương án ghép theo UTC và không ghi đè các tệp thời tiết cũ. Khi tái lập kết quả, cần sử dụng đúng phiên bản này và kiểm tra metadata, múi giờ và phạm vi thời gian của tệp.
+
+**Thư mục tải dữ liệu chung của nhóm:**
+
 [Google Drive – dữ liệu dự án](https://drive.google.com/drive/folders/1TzViYZq862PsWG7_atoi7QqYf-_zFkL7?usp=sharing)
 
-Mỗi thành viên tải dữ liệu cần thiết, giữ nguyên tên tệp và đặt trong `data/raw/`. Thư mục `data/` được Git bỏ qua theo quy ước của dự án; các tệp trong `data/raw/` là dữ liệu đầu vào, không chỉnh sửa trực tiếp.
+Mỗi thành viên tải dữ liệu cần thiết, giữ nguyên tên tệp và đặt đúng thư mục:
 
-Bản `thoi_tiet_nyc_utc_v2.json` được tạo riêng để phục vụ phương án ghép theo UTC. Tệp này **không ghi đè** hai tệp thời tiết cũ. Khi tái lập kết quả đang sử dụng UTC, cần dùng đúng bản `thoi_tiet_nyc_utc_v2.json` và kiểm tra metadata/phạm vi thời gian của tệp.
+- `data/raw/`: Dữ liệu tai nạn và thời tiết.
+- `data/external/`: Dữ liệu ranh giới hành chính.
+
+Thư mục `data/` được Git bỏ qua theo quy ước của dự án. Các tệp dữ liệu đầu vào được giữ nguyên, không chỉnh sửa trực tiếp trong quá trình xử lý.
 
 Khi đóng gói nộp bài, do dữ liệu có dung lượng lớn, nhóm chuẩn bị `data/raw/CACH_LAY_DU_LIEU.md` trong tệp ZIP, ghi đường dẫn tải, dung lượng và SHA-256 của từng tệp.
+
+Chi tiết về cấu trúc, kiểu dữ liệu, ý nghĩa, đơn vị đo và miền giá trị của các biến được trình bày trong [Từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md).
 
 ## 3. Quy ước thời gian và khóa ghép
 
@@ -179,15 +199,82 @@ Các bước làm sạch, ghép, phân tích và vẽ biểu đồ cần đượ
 
 ## 8. Quyết định làm sạch dữ liệu
 
-Các quy tắc dưới đây là định hướng xử lý; cần đối chiếu với phiên bản `lam_sach.py` và kết quả kiểm thử thực tế trước khi xem là quy tắc đã triển khai hoàn chỉnh.
+Các quyết định làm sạch được xây dựng dựa trên kết quả khảo sát dữ liệu ban đầu (EDA), đặc điểm của từng nguồn dữ liệu và mục tiêu phân tích mối liên hệ giữa điều kiện thời tiết và tai nạn giao thông theo đơn vị quận – giờ.
 
-| Vấn đề | Hướng xử lý | Lưu ý |
+### Bảng quyết định làm sạch
+
+| Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 |---|---|---|
-| Thiếu tên quận ở dữ liệu tai nạn | Khôi phục từ tọa độ hợp lệ khi xác định được quận; đánh dấu chưa xác định nếu không đủ căn cứ | Không tự gán quận |
-| Bản ghi có dấu hiệu trùng | Đối chiếu các trường gốc, mã vụ, loại phương tiện và thông tin liên quan trước khi loại | Ghi lại số dòng bị loại và tiêu chí |
-| Giờ tai nạn nhập nhằng do DST | Giữ giờ địa phương; chỉ tạo UTC khi xác định được offset/thời điểm | Không tự suy đoán lần 01:00 |
-| Quận hoặc thời gian không xác định | Giữ nhãn trạng thái riêng và báo cáo số lượng | Không âm thầm loại khỏi dữ liệu |
-| Dữ liệu thời tiết thiếu | Kiểm tra theo từng biến, quận và thời điểm | Phân biệt giá trị thiếu với giá trị bằng 0 |
+| Bản ghi trùng lặp | Kiểm tra trùng toàn bộ dòng, sau đó kiểm tra trùng `COLLISION_ID` đối với dữ liệu tai nạn và trùng khóa quận – giờ UTC đối với dữ liệu thời tiết. Giữ bản ghi xuất hiện đầu tiên. | Tránh đếm lặp vụ tai nạn và nhân bản bản ghi khi ghép hai nguồn dữ liệu. |
+| Tên quận chưa chuẩn hóa hoặc không hợp lệ | Chuẩn hóa chữ in hoa, loại bỏ khoảng trắng thừa và đối chiếu với danh sách năm quận NYC. Chuyển giá trị không hợp lệ thành NA. | Thống nhất khóa địa lý giữa hai nguồn và tránh ghép sai khu vực. |
+| Tọa độ bị thiếu hoặc ngoài phạm vi kiểm tra | Chuyển thành phần tọa độ không hợp lệ thành NA, tạo cờ đánh dấu và giữ thông tin quận hợp lệ đã được ghi nhận. | Tránh sử dụng tọa độ sai để xác định quận, đồng thời hạn chế mất dữ liệu không cần thiết. |
+| Thiếu thông tin quận | Khôi phục quận bằng cách đối chiếu tọa độ hợp lệ với ranh giới hành chính. Chỉ bổ sung khi xác định được duy nhất một quận. | Tận dụng thông tin địa lý sẵn có để tăng khả năng ghép dữ liệu mà không suy đoán tùy ý. |
+| Ngày giờ sai định dạng hoặc không đồng nhất múi giờ | Chuyển ngày giờ tai nạn sang Datetime, gắn múi giờ New York, chuyển sang UTC và làm tròn xuống đầu giờ. Chuyển Unix timestamp của thời tiết sang Datetime UTC và kiểm tra mốc đầu giờ. Các thời điểm không hợp lệ hoặc không xác định duy nhất do DST được chuyển thành NaT. | Đồng bộ khóa thời gian, tránh ghép sai do khác biệt định dạng và chuyển đổi giờ mùa hè. |
+| Giá trị thương vong không hợp lệ | Chuyển các cột thương vong sang kiểu `Int64`. Giá trị âm, không nguyên, không hữu hạn hoặc không phải số được chuyển thành NA. | Bảo đảm số người thương vong là số nguyên không âm và phân biệt giá trị thiếu với giá trị 0. |
+| Thiếu hoặc sai lệch tổng số người thương vong | Khôi phục tổng bị thiếu khi đầy đủ ba thành phần tương ứng hợp lệ. Nếu tổng ban đầu hợp lệ nhưng khác tổng các thành phần, giữ nguyên tổng và tạo cờ sai lệch. | Tận dụng dữ liệu sẵn có nhưng không tự ý thay đổi giá trị khi chưa đủ căn cứ xác định thành phần nào bị sai. |
+| Danh mục nguyên nhân và loại phương tiện chưa thống nhất | Chuẩn hóa chữ in hoa, loại bỏ khoảng trắng thừa và chuyển chuỗi rỗng thành NA. Không tự động gộp các danh mục khác nhau về mặt ngữ nghĩa. | Giảm sự phân mảnh danh mục do khác biệt cách viết và bảo toàn ý nghĩa dữ liệu. |
+| Giá trị hoặc khóa thời tiết không hợp lệ | Kiểm tra kiểu số, miền giá trị, quận, mốc đầu giờ và phạm vi thời gian. Chuyển giá trị số không hợp lệ thành NA và loại các bản ghi có khóa thời tiết không hợp lệ. Giữ nguyên các giá trị 0 hợp lệ. | Bảo đảm chất lượng dữ liệu thời tiết và tính hợp lệ của khóa ghép. Giá trị 0 của lượng mưa hoặc tuyết không phải dữ liệu thiếu. |
+| Một số vụ tai nạn không ghép được thời tiết | Sử dụng phép ghép trái (`left join`) theo quận và giờ UTC với ràng buộc `many_to_one`. Giữ bản ghi không khớp trong bảng chi tiết, giữ các biến thời tiết dạng số ở trạng thái thiếu và gán nhóm `KHONG_XAC_DINH`. | Bảo toàn dữ liệu tai nạn, tránh nhân bản bản ghi và không gán điều kiện thời tiết thiếu căn cứ. |
+| Thiếu khóa ghép hợp lệ khi xây dựng bảng phân tích | Không sử dụng các vụ tai nạn không có khóa tương ứng trong khung quan sát thời tiết. Không thay thế bằng thời tiết trung bình toàn thành phố. | Giữ đúng đơn vị phân tích quận – giờ và hạn chế sai lệch điều kiện thời tiết theo khu vực. |
+| Thiếu các quận – giờ không có tai nạn và thiếu giá trị thương vong khi tổng hợp | Xây dựng khung quan sát từ các khóa thời tiết hợp lệ. Gán 0 cho số vụ và thương vong tại quận – giờ không có vụ tai nạn đủ điều kiện. Đối với quận – giờ có tai nạn, tổng hợp thương vong bằng `sum(min_count=1)`. | Tránh sai lệch khi chỉ phân tích những giờ có tai nạn, đồng thời không đánh đồng thương vong bị thiếu với thương vong bằng 0. |
+
+### Phân loại điều kiện thời tiết
+
+Dữ liệu thời tiết được phân loại dựa trên lượng mưa, lượng tuyết và lịch sử thời tiết của giờ liền trước tại cùng quận.
+
+Các nhóm thời tiết gồm:
+
+- `Kho_rao`: Điều kiện khô ráo.
+- `Mua_nhe`: Mưa nhẹ.
+- `Mua_vua`: Mưa vừa.
+- `Mua_lon`: Mưa lớn.
+- `Sau_mua`: Điều kiện sau mưa hoặc tuyết.
+- `Tuyet_Bang`: Có tuyết rơi.
+- `KHONG_XAC_DINH`: Không đủ căn cứ phân loại.
+
+Các ngưỡng, thứ tự ưu tiên và quy tắc xử lý lịch sử thời tiết được quản lý tập trung trong `cau_hinh.yaml`.
+
+Khi tổng hợp kết quả, nhóm `Mua_vua` và `Mua_lon` được kết hợp thành `Mua_vua_lon`. Nhóm `Kho_rao` được sử dụng làm nhóm tham chiếu.
+
+### Kết quả làm sạch và ghép dữ liệu
+
+| Chỉ tiêu | Kết quả |
+|---|---:|
+| Số bản ghi tai nạn ban đầu | 2.301.644 |
+| Số bản ghi tai nạn trùng lặp bị loại | 0 |
+| Số bản ghi tai nạn sau làm sạch và ghép | 2.301.644 |
+| Số bản ghi được khôi phục thông tin quận từ tọa độ | 470.944 |
+| Số bản ghi còn thiếu thông tin quận | 203.869 |
+| Số bản ghi có khóa thời gian không hợp lệ | 312 |
+| Số bản ghi thời tiết trước làm sạch | 627.840 |
+| Số bản ghi thời tiết sau làm sạch | 627.840 |
+| Số vụ tai nạn đóng góp vào bảng phân tích | 2.097.494 |
+| Số vụ tai nạn không đóng góp vào bảng phân tích | 204.150 |
+| Tỷ lệ vụ tai nạn được sử dụng trong phân tích | 91,13% |
+| Tỷ lệ vụ tai nạn không đóng góp vào phân tích | 8,87% |
+| Số dòng của bảng phân tích quận – giờ | 627.840 |
+| Số quận – giờ có số vụ bằng 0 | 126.965 |
+
+Các khuyết tật có thể xuất hiện đồng thời trên cùng một bản ghi, vì vậy không cộng trực tiếp số lượng của từng khuyết tật để xác định tổng số vụ không đóng góp vào bảng phân tích.
+
+Toàn bộ 2.301.644 bản ghi tai nạn vẫn được giữ trong bảng chi tiết sau làm sạch và ghép. Việc không sử dụng 204.150 vụ trong bảng phân tích không đồng nghĩa với việc xóa các bản ghi này khỏi dữ liệu thô.
+
+### Hạn chế của phương pháp
+
+Việc không sử dụng các vụ tai nạn thiếu khóa ghép hợp lệ giúp bảo đảm tính nhất quán của đơn vị phân tích quận – giờ, nhưng có thể làm thay đổi phân bố dữ liệu so với dữ liệu ban đầu, đặc biệt khi tỷ lệ thiếu thông tin khác nhau giữa các năm.
+
+Dữ liệu thời tiết được thu thập tại một điểm đại diện cho mỗi quận, không phản ánh chính xác điều kiện thời tiết tại vị trí của từng vụ tai nạn.
+
+Các nhóm `Sau_mua` và `Tuyet_Bang` được xác định từ dữ liệu thời tiết, không trực tiếp đo độ trơn hoặc tình trạng đóng băng của mặt đường.
+
+Kết quả nghiên cứu phản ánh mối liên hệ mô tả giữa điều kiện thời tiết và tai nạn giao thông, không khẳng định quan hệ nhân quả.
+
+### Tài liệu liên quan
+
+- [Notebook khảo sát dữ liệu ban đầu](notebooks/1.0-khao-sat-ban-dau.ipynb).
+- [Từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md).
+- [Module làm sạch và ghép dữ liệu](src/nyc_tai_nan/lam_sach.py).
+- [Tệp cấu hình dự án](cau_hinh.yaml).
 
 ## 9. Kiểm thử
 
