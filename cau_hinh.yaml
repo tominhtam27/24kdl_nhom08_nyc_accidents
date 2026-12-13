@@ -137,7 +137,7 @@ phan_tich:
   so_gio_toi_thieu_moi_o: 12   
 
 bieu_do:
-  dpi: 150
+  dpi: 200
 
   kich_thuoc:           # inch: [rong, cao] 
     chenh_lech_thoi_tiet: [10, 5]
