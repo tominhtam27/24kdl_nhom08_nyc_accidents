@@ -1,22 +1,28 @@
-# Xu ly va phan tich du lieu
-pandas>=2.2.0
-numpy>=1.26.0
-
-# Goi API thoi tiet Open-Meteo
-requests>=2.31.0
-
-# Doc cau hinh YAML
-PyYAML>=6.0
-
-# Ho tro mui gio IANA tren Windows
-tzdata>=2024.1
-
-# Xac dinh quan tu toa do (spatial join voi ranh gioi hanh chinh NYC)
-# Xu ly du lieu khong gian va suy quan tu toa do
-geopandas>=0.14.0
-
-# Truc quan hoa du lieu
-matplotlib>=3.8.0
-
-# Kiem thu chuong trinh
-pytest>=8.0.0
+﻿certifi==2026.11.20
+charset-normalizer==3.5.3
+colorama==0.4.6
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+geopandas==1.2.1
+idna==3.20
+iniconfig==2.3.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.5.5
+packaging==26.4
+pandas==3.1.1
+pillow==13.0.0
+pluggy==1.7.0
+Pygments==2.21.0
+pyogrio==0.13.0
+pyparsing==3.3.3
+pyproj==3.8.0
+pytest==9.2.0
+python-dateutil==4.0.0
+PyYAML==6.0.4
+requests==2.34.2
+seaborn==0.13.2
+shapely==2.2.0
+tzdata==2026.6
+urllib3==2.8.0
