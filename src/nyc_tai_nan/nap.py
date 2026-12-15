@@ -108,6 +108,7 @@ class NapApiThoiTietHourlyNYC(NguonDuLieu):
         thoi_gian_nghi: float | None = None,
         *,
         cau_hinh: Mapping | None = None,
+        thu_muc_cache: str | Path | None = None,
     ) -> None:
         super().__init__(duong_dan)
         self.url_co_so = url_co_so
@@ -116,6 +117,7 @@ class NapApiThoiTietHourlyNYC(NguonDuLieu):
         self.mui_gio = mui_gio
         self.thoi_gian_nghi = thoi_gian_nghi
         self.cau_hinh = cau_hinh
+        self.thu_muc_cache = Path(thu_muc_cache) if thu_muc_cache else None
 
     def _cau_hinh_tai(self) -> Mapping:
         """Lay cau hinh thoi tiet tu YAML hoac tham so truyen vao."""
@@ -329,16 +331,16 @@ class NapApiThoiTietHourlyNYC(NguonDuLieu):
         self,
         tu_ngay_tong: str | None = None,
         den_ngay_tong: str | None = None,
-        *,
-        force_refresh: bool = False,
     ) -> Path:
         """Tai thoi tiet theo ngay dia phuong, goi API theo ngay UTC.
+
+        Tep dich da ton tai thi tra ve ngay, khong goi API va khong ghi de.
 
         `tu_ngay_tong` va `den_ngay_tong` la ngay New York trong YAML.
         API duoc truy van theo ngay UTC bao phu hai moc gio dia phuong,
         sau do loc timestamp ve dung khoang gio nghien cuu.
         """
-        if self.duong_dan.is_file() and not force_refresh:
+        if self.duong_dan.is_file():
             self.kiem_tra_tep_ton_tai()
             logger.info("Su dung JSON da ton tai: %s", self.duong_dan)
             return self.duong_dan
@@ -414,7 +416,7 @@ class NapApiThoiTietHourlyNYC(NguonDuLieu):
                 for quan in diem
             }
 
-            thu_muc_cache = self.duong_dan.parent / "interim" / "open_meteo"
+            thu_muc_cache = self.thu_muc_cache or (self.duong_dan.parent.parent / "interim" / "open_meteo")
 
             for nam in range(dau_api.year, cuoi_api.year + 1):
                 ngay_bat_dau_nam = max(dau_api, date(nam, 1, 1))
@@ -429,7 +431,7 @@ class NapApiThoiTietHourlyNYC(NguonDuLieu):
                 ma = hashlib.sha256(khoa).hexdigest()[:16]
                 tep_nam = thu_muc_cache / f"{nam}-{ma}.json"
 
-                if tep_nam.is_file() and not force_refresh:
+                if tep_nam.is_file():
                     du_lieu_api = _doc_json(tep_nam)
                     logger.info("Su dung cache nam %d", nam)
                 else:
