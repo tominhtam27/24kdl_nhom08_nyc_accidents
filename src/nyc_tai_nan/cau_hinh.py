@@ -316,26 +316,3 @@ class CauHinh:
                 raise CauHinhError(
                     f"{khoa}: can true/false"
                 )
-
-        # 15. Kiem tra danh sach quan thoi tiet
-        tb = "xu_ly_quan.thoi_tiet_cho_quan_khong_xac_dinh"
-        quan = self._lay(f"{tb}.cac_quan")
-
-        if (
-            not isinstance(quan, list)
-            or sorted(quan, key=str) != sorted(diem, key=str)
-        ):
-            raise CauHinhError(
-                f"{tb}.cac_quan: phai khop voi thoi_tiet.diem_do"
-            )
-
-        # 16. Kiem tra so quan hop le toi thieu
-        so_quan_toi_thieu = self._so(
-            f"{tb}.so_quan_hop_le_toi_thieu_moi_bien",
-            int,
-        )
-
-        if not 1 <= so_quan_toi_thieu <= len(quan):
-            raise CauHinhError(
-                f"{tb}: so quan toi thieu khong hop le"
-            )
