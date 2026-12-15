@@ -1,230 +1,255 @@
-# Phân tích tai nạn giao thông New York City
+# Phân tích ảnh hưởng của thời tiết đến số vụ tai nạn giao thông tại New York City (2012–2026)
 
-## 1. Câu hỏi phân tích
+Đồ án cuối kỳ môn Python cho Khoa học Dữ liệu (MTH10605) · Lớp 24KDL · **Nhóm 08** · Giảng viên: Hà Minh Tuấn
 
-Số vụ tai nạn mỗi giờ ở NYC (2012–2026) trong giờ mưa nhẹ, mưa vừa–lớn và tuyết cao hơn (hoặc thấp hơn) bao nhiêu phần trăm so với giờ khô cùng năm, mùa, loại ngày và khung giờ; và mức chênh này khác nhau thế nào giữa ban ngày (08:00–16:00) và chiều tối–đêm (17:00–07:00), ngày thường và cuối tuần?
+| MSSV | Họ tên |
+|---|---|
+| 24280005 | Tô Minh Tâm |
+| 24280016 | Phạm Thị Thiên Mỹ |
+| 24280021 | Phạm Như Quỳnh |
+| 24280022 | Phan Thị Mỹ Tâm |
 
-## 2. Nguồn dữ liệu
+Kho mã: <https://github.com/tominhtam27/24kdl_nhom08_nyc_accidents>
 
-Bộ dữ liệu nghiên cứu bao phủ thời gian địa phương từ **00:00 ngày 01/07/2012 đến 23:00 ngày 27/10/2026 tại New York**.
+## Cau hoi phan tich
 
-| Dữ liệu | Tệp | Số bản ghi |
-|---|---|---:|
-| Tai nạn giao thông NYC (CSV nhóm lấy từ Hugging Face) | `data/raw/traffic_accidents.csv` | 2.301.644 |
-| Thời tiết theo giờ của 5 quận NYC – bản JSON ban đầu | `data/raw/thoi_tiet_nyc_hourly.json` | 627.840 |
-| Thời tiết theo giờ của 5 quận NYC – bản gọi API theo UTC | `data/raw/thoi_tiet_nyc_utc_v2.json` | 627.840 |
+Số vụ tai nạn giao thông mỗi quận–giờ ở NYC (2012–2026) trong giờ mưa nhẹ, mưa vừa–lớn và tuyết cao hơn hay thấp hơn bao nhiêu phần trăm so với giờ khô cùng quận, năm, mùa, loại ngày và khung giờ, và mức chênh đó khác nhau thế nào giữa ban ngày và chiều tối–đêm, giữa ngày thường và cuối tuần?
 
-**Thư mục tải dữ liệu chung của nhóm:**  
-[Google Drive – dữ liệu dự án](https://drive.google.com/drive/folders/1TzViYZq862PsWG7_atoi7QqYf-_zFkL7?usp=sharing)
+**Phương pháp trả lời.** Đơn vị quan sát là quận–giờ. Các ô kiểm soát được xác định theo quận, năm, mùa, loại ngày và khung giờ; hai nhóm mưa vừa và mưa lớn được gộp trước khi xét ngưỡng. Khung giờ tính theo giờ địa phương: ban ngày là 08:00–16:59, chiều tối–đêm là 17:00–07:59 (hai khung phủ kín 24 giờ, không bỏ sót giờ nào). Một ô đủ điều kiện so sánh khi nhóm thời tiết đang xét và nhóm khô ráo đều có ít nhất 12 quận–giờ, đồng thời tổng số vụ trong giờ khô lớn hơn 0.
 
-Mỗi thành viên tải dữ liệu cần thiết, giữ nguyên tên tệp và đặt trong `data/raw/`. Thư mục `data/` được Git bỏ qua theo quy ước của dự án; các tệp trong `data/raw/` là dữ liệu đầu vào, không chỉnh sửa trực tiếp.
+```text
+R(K, c) = S(K, c) / n(K, c)                      # tần suất tai nạn trong giờ khô
+E(g, c) = n(g, c) × R(K, c)                      # số vụ kỳ vọng
+Δ(g)    = ( Σc S(g, c) / Σc E(g, c) − 1 ) × 100% # mức chênh so với giờ khô
+```
 
-Bản `thoi_tiet_nyc_utc_v2.json` được tạo riêng để phục vụ phương án ghép theo UTC. Tệp này **không ghi đè** hai tệp thời tiết cũ. Khi tái lập kết quả đang sử dụng UTC, cần dùng đúng bản `thoi_tiet_nyc_utc_v2.json` và kiểm tra metadata/phạm vi thời gian của tệp.
+Trong đó `c` là ô kiểm soát, `g` là nhóm thời tiết đang xét, `K` là nhóm khô ráo, `S` là tổng số vụ và `n` là số quận–giờ. Kết quả tổng hợp theo tổng số vụ thực tế và tổng số vụ kỳ vọng, không lấy trung bình cộng mức chênh của từng ô.
 
-Khi đóng gói nộp bài, do dữ liệu có dung lượng lớn, nhóm chuẩn bị `data/raw/CACH_LAY_DU_LIEU.md` trong tệp ZIP, ghi đường dẫn tải, dung lượng và SHA-256 của từng tệp.
+## Nguon du lieu
 
-## 3. Quy ước thời gian và khóa ghép
+Phạm vi: năm quận Manhattan, Brooklyn, Queens, Bronx và Staten Island, từ 01/07/2012 đến hết 27/10/2026 theo giờ địa phương New York (`America/New_York`).
 
-Dự án sử dụng hai hệ quy chiếu thời gian với mục đích khác nhau:
+| Dữ liệu | Tệp | Số dòng | Nguồn | Giấy phép |
+|---|---|---:|---|---|
+| Tai nạn giao thông NYC (29 cột) | `data/raw/traffic_accidents.csv` | 2.301.644 | [Hugging Face](https://huggingface.co/datasets/pavan-data-lab/nyc-traffic-accidents) (bản sao của [NYC Open Data – Motor Vehicle Collisions – Crashes](https://data.cityofnewyork.us/d/h9gi-nx95)) | Dữ liệu mở của thành phố New York, dùng theo [Điều khoản sử dụng NYC Open Data](https://opendata.cityofnewyork.us/overview/#termsofuse); bản sao Hugging Face không nêu giấy phép riêng |
+| Thời tiết theo giờ – bản ban đầu | `data/raw/thoi_tiet_nyc_hourly.json` | 627.840 | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | CC BY 4.0 |
+| Thời tiết theo giờ – bản UTC v2 (dùng để tích hợp) | `data/raw/thoi_tiet_nyc_utc_v2.json` | 627.840 | Open-Meteo Historical Weather API | CC BY 4.0 |
+| Ranh giới 5 quận | `data/external/borough_boundaries.geojson` | 5 | [NYC Borough Boundaries](https://data.cityofnewyork.us/d/wh2p-dxnf) | Dữ liệu mở của thành phố New York, dùng theo Điều khoản sử dụng NYC Open Data |
 
-- **UTC**: hệ quy chiếu thời gian chuẩn, được dùng làm khóa kỹ thuật để ghép dữ liệu tai nạn và thời tiết khi xác định được thời điểm UTC chính xác.
-- **`America/New_York`**: múi giờ địa phương dùng để diễn giải thời điểm tai nạn và thực hiện phân tích theo giờ trong ngày, ban ngày/ban đêm, ngày và mùa tại NYC.
+- Thời tiết lấy tại một điểm đại diện cho mỗi quận (125.568 giờ mỗi quận, 13 cột sau khi nạp). Bản UTC v2 dùng để tích hợp, không ghi đè bản ban đầu.
+- GeoJSON dùng để khôi phục tên quận từ tọa độ.
+- Dữ liệu thô giữ nguyên, không sửa. Ý nghĩa, đơn vị và miền giá trị từng cột: [tai_lieu/tu_dien_du_lieu.md](tai_lieu/tu_dien_du_lieu.md).
+- Dữ liệu dùng cho mục đích học tập, ghi nhận nguồn và mô tả các bước biến đổi. Với Open-Meteo (CC BY 4.0), nhóm ghi nhận nguồn và nêu rõ các thay đổi dữ liệu.
 
-### 3.1. Dữ liệu thời tiết
+**Quy ước thời gian và khóa ghép.** Giờ tai nạn (giờ địa phương New York) được chuyển sang UTC rồi làm tròn xuống đầu giờ; thời điểm nhập nhằng hoặc không tồn tại do DST nhận `NaT` và vẫn giữ ngày giờ gốc. Unix timestamp của thời tiết được chuyển sang UTC. Khóa ghép là `(nguon_thoi_tiet, gio_utc)`; giờ địa phương dùng để xác định năm, mùa, loại ngày và khung giờ.
 
-Bản JSON UTC v2 được gọi từ Open-Meteo với cấu hình:
+**Tích hợp.** Left join quan hệ N : 1 giữa tai nạn và thời tiết để giữ toàn bộ bản ghi tai nạn; bản ghi không khớp được đánh dấu `left_only`, nhóm thời tiết `KHONG_XAC_DINH`. Sau đó bảng thời tiết được dùng làm khung quan sát, ghép trái 1 : 1 với bảng tai nạn đã tổng hợp theo quận–giờ (627.840 dòng × 11 cột; quận–giờ không có tai nạn nhận số vụ và thương vong bằng 0).
 
-- `mui_gio_api: UTC`
-- `dinh_dang_thoi_gian: unixtime`
-- `mui_gio_phan_tich: America/New_York`
+## Cach chay
 
-Trong JSON, trường `time` là Unix timestamp. Khi nạp dữ liệu, chương trình chuyển đổi thành:
+**1. Lấy dữ liệu thô** từ [Google Drive của nhóm](https://drive.google.com/drive/folders/1TzViYZq862PsWG7_atoi7QqYf-_zFkL7?usp=sharing), giữ nguyên tên tệp, đặt `traffic_accidents.csv`, `thoi_tiet_nyc_hourly.json`, `thoi_tiet_nyc_utc_v2.json` vào `data/raw/` và `borough_boundaries.geojson` vào `data/external/`. Dung lượng và SHA-256 từng tệp ghi trong `data/raw/CACH_LAY_DU_LIEU.md`.
 
-| Cột | Ý nghĩa | Mục đích |
-|---|---|---|
-| `time` | Unix timestamp UTC | Giá trị thời gian gốc từ API |
-| `gio_utc` | Datetime có múi giờ UTC | Khóa thời gian để ghép |
-| `gio_local` | Datetime theo `America/New_York` | Phân tích theo giờ địa phương |
-| `quan_chuan` | Tên quận đã chuẩn hóa | Khóa quận để ghép |
-
-Kiểm tra trên bản UTC v2 đã cho kết quả:
-
-- 5 quận: Manhattan, Brooklyn, Queens, Bronx và Staten Island.
-- 125.568 bản ghi mỗi quận; tổng cộng 627.840 bản ghi.
-- Phạm vi UTC: `2012-07-01 04:00:00+00:00` đến `2026-10-28 03:00:00+00:00`.
-- Phạm vi quy đổi sang New York: `2012-07-01 00:00:00-04:00` đến `2026-10-27 23:00:00-04:00`.
-- Không có Unix timestamp trùng trong từng quận.
-- Kiểm tra DST tại New York: ngày 12/03/2023 có 23 giờ địa phương; ngày 05/11/2023 có 25 giờ địa phương.
-- Hàm nạp đã đọc bản UTC v2 thành DataFrame kích thước `(627840, 13)`; số `NaT` trong `gio_utc` là 0.
-
-### 3.2. Dữ liệu tai nạn và lưu ý DST
-
-Dữ liệu tai nạn gốc ghi ngày, giờ theo giờ địa phương New York. Không được mặc định rằng chỉ cần gắn một độ lệch UTC cố định (UTC-5 hoặc UTC-4) cho toàn bộ dữ liệu.
-
-Vào ngày kết thúc DST, giờ địa phương 01:00–01:59 xuất hiện hai lần; vào ngày bắt đầu DST, một khoảng giờ địa phương không tồn tại. Với bản ghi tai nạn không đủ thông tin để xác định lần xuất hiện hoặc UTC offset, cần đánh dấu riêng/để thiếu khóa UTC thay vì tự suy đoán.
-
-Vì vậy:
-
-1. Giữ nguyên ngày giờ gốc của tai nạn.
-2. Tạo `gio_local` để phục vụ phân tích theo giờ NYC.
-3. Chỉ tạo `gio_utc` cho bản ghi có thể xác định thời điểm UTC một cách đáng tin cậy.
-4. Khi ghép, sử dụng `quan_chuan` và `gio_utc` theo quy ước chung sau khi hai nguồn đã được làm sạch riêng.
-5. Báo cáo riêng số bản ghi không xác định được UTC và số bản ghi không ghép được; không tự động loại bỏ hoặc gán giờ thay thế.
-
-## 4. Cài đặt môi trường
-
-Từ thư mục gốc của repository, mở PowerShell trên Windows. Khi thiết lập lần đầu:
+**2. Tạo môi trường ảo, cài thư viện, chạy toàn bộ và kiểm thử** (Windows PowerShell, chạy tại thư mục gốc kho):
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-New-Item -ItemType Directory -Force data/raw | Out-Null
+.\.venv\Scripts\python.exe chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-## 5. Nạp dữ liệu
-
-### 5.1. Tải lại dữ liệu thời tiết theo UTC
-
-Đặt script `tai_thoi_tiet_utc_v2.py` tại thư mục gốc repository. Script gọi lớp `NapApiThoiTietHourlyNYC` trong `src/nyc_tai_nan/nap.py` và lưu tệp mới:
-
-`data/raw/thoi_tiet_nyc_utc_v2.json`
-
-Chạy:
+Chạy từng giai đoạn (mỗi giai đoạn in một dòng dạng `[xong] nap` và ghi chi tiết vào `ket_qua/nhat_ky.log`):
 
 ```powershell
-.\.venv\Scripts\python.exe -m py_compile src/nyc_tai_nan/nap.py
-.\.venv\Scripts\python.exe tai_thoi_tiet_utc_v2.py
+.\.venv\Scripts\python.exe chay.py --giai-doan nap
+.\.venv\Scripts\python.exe chay.py --giai-doan lam-sach
+.\.venv\Scripts\python.exe chay.py --giai-doan phan-tich
+.\.venv\Scripts\python.exe chay.py --giai-doan bieu-do
 ```
 
-Script được thiết kế để không ghi đè tệp UTC v2 nếu tệp đích đã tồn tại. Muốn tạo một bản mới, cần chủ động đổi tên hoặc sao lưu tệp hiện có và điều chỉnh tên đầu ra trong script.
+- Mọi đường dẫn, ngưỡng thời tiết, ngưỡng 12 quận–giờ, DPI và seed (`42`) nằm trong `cau_hinh.yaml`; đổi tham số không cần mở tệp `.py`.
+- Chương trình chạy offline khi đã có đủ dữ liệu trong `data/raw/` và `data/external/`; các tệp trong `data/interim/`, `data/processed/` và `ket_qua/` đều sinh ra từ mã.
+- Kiểm thử không cần mạng và không cần tệp trong `data/`: 110/110 ca kiểm thử thành công.
+- Nếu thiếu tệp thời tiết, giai đoạn `nap` tự tải từ Open-Meteo (cần mạng, chỉ lần đầu). Dữ liệu được tải theo từng năm và lưu cache tại `data/interim/open_meteo/`; `data/raw/` chỉ chứa tệp thời tiết cuối cùng, không ghi đè tệp đã có.
 
-### 5.2. Đọc và kiểm tra dữ liệu thời tiết UTC v2
-
-Từ thư mục gốc repository, mở Python:
-
-```powershell
-.\.venv\Scripts\python.exe
-```
-
-Sau đó:
-
-```python
-from src.nyc_tai_nan.nap import nap_du_lieu
-
-df_tt_utc = nap_du_lieu(
-    "data/raw/thoi_tiet_nyc_utc_v2.json"
-)
-
-print(df_tt_utc.shape)
-print(
-    df_tt_utc[
-        ["time", "gio_utc", "gio_local", "quan_chuan"]
-    ].head()
-)
-print("NaT trong gio_utc:", df_tt_utc["gio_utc"].isna().sum())
-print(df_tt_utc["quan_chuan"].value_counts())
-```
-
-Kết quả đã kiểm tra trên bản dữ liệu hiện tại:
+## Cau truc thu muc
 
 ```text
-Kích thước: (627840, 13)
-NaT trong gio_utc: 0
+24kdl_nhom08_nyc_accidents/
+|-- README.md
+|-- PHAN_CONG.md              # bảng phân công và số commit từng thành viên
+|-- requirements.txt          # phụ thuộc, ghim phiên bản chính xác
+|-- cau_hinh.yaml             # mọi đường dẫn và tham số
+|-- pytest.ini                # cấu hình pytest (pythonpath = src, testpaths = tests)
+|-- chay.py                   # điểm vào duy nhất của chương trình
+|-- .gitignore
+|-- data/
+|   |-- raw/                  # dữ liệu gốc, chỉ đọc (kèm CACH_LAY_DU_LIEU.md: đường dẫn tải, dung lượng, SHA-256)
+|   |-- external/             # ranh giới quận (GeoJSON)
+|   |-- interim/              # dữ liệu trung gian, sinh từ mã
+|   |   `-- open_meteo/       # cache thời tiết tải từ Open-Meteo, mỗi năm một tệp
+|   `-- processed/            # dữ liệu sạch cho khâu phân tích
+|-- src/
+|   `-- nyc_tai_nan/
+|       |-- __init__.py       # xuất 6 hàm công khai
+|       |-- cau_hinh.py       # đọc và kiểm tra cau_hinh.yaml
+|       |-- lop_co_so.py      # lớp trừu tượng và ngoại lệ dùng chung
+|       |-- nap.py            # nạp dữ liệu
+|       |-- lam_sach.py       # làm sạch, ghép, tạo bảng quận–giờ
+|       |-- phan_tich.py      # tổng hợp, trả lời câu hỏi
+|       `-- bieu_do.py        # vẽ biểu đồ
+|-- tests/
+|   |-- du_lieu_mau/          # tệp nhỏ dùng cho kiểm thử
+|   |-- test_nap.py
+|   |-- test_lam_sach.py
+|   |-- test_phan_tich.py
+|   `-- test_bieu_do.py
+|-- notebooks/
+|   `-- 1.0-khao-sat-ban-dau.ipynb
+|-- ket_qua/
+|   |-- hinh/                 # 5 biểu đồ PNG
+|   |-- bang/                 # bảng kết quả CSV
+|   |-- tom_tat.json          # các số liệu chính
+|   `-- nhat_ky.log           # nhật ký lần chạy gần nhất
+`-- tai_lieu/
+    |-- BAO_CAO.pdf
+    |-- SLIDE.pdf
+    `-- tu_dien_du_lieu.md    # ý nghĩa, đơn vị, miền giá trị từng cột
 ```
 
-### 5.3. Dữ liệu tai nạn
+`data/`, `.venv/`, `__pycache__/` và `ket_qua/` được loại bởi `.gitignore`.
 
-Đặt `traffic_accidents.csv` tại `data/raw/traffic_accidents.csv`. Có thể kiểm tra bước nạp CSV bằng:
+## Danh sach lop
 
-```python
-from src.nyc_tai_nan.nap import nap_du_lieu
+Chương trình gồm 28 lớp. Sáu hàm công khai (`nap_du_lieu`, `lam_sach`, `thong_ke_lam_sach`, `tong_hop`, `tra_loi_cau_hoi`, `ve_bieu_do`) là lớp vỏ mỏng, chỉ tạo đối tượng của các lớp dưới đây rồi gọi phương thức.
 
-df_tai_nan = nap_du_lieu(
-    "data/raw/traffic_accidents.csv"
-)
-
-print(df_tai_nan.shape)
-print(df_tai_nan.head())
-```
-
-Các bước làm sạch, ghép, phân tích và vẽ biểu đồ cần được chạy theo phiên bản pipeline đã được nhóm tích hợp và kiểm thử. Không xem lệnh chạy toàn bộ là sẵn sàng nếu các mô-đun hoặc điểm vào tương ứng chưa được merge.
-
-## 6. Cấu trúc thư mục
-
-| Vị trí | Nội dung |
-|---|---|
-| `chay.py`, `cau_hinh.yaml` | Điểm vào quy trình (nếu đã tích hợp) và cấu hình dùng chung |
-| `tai_thoi_tiet_utc_v2.py` | Script tải riêng dữ liệu thời tiết theo UTC |
-| `data/raw/` | CSV tai nạn và JSON thời tiết; không commit lên Git |
-| `data/external/` | Bảng tra hoặc dữ liệu bổ sung từ bên ngoài |
-| `data/interim/` | Dữ liệu trung gian |
-| `data/processed/` | Dữ liệu đã làm sạch |
-| `src/nyc_tai_nan/` | Mã cấu hình, lớp cơ sở, nạp, làm sạch, phân tích và vẽ biểu đồ |
-| `tests/` | Bài kiểm thử và dữ liệu mẫu |
-| `notebooks/` | Notebook khảo sát ban đầu |
-| `ket_qua/` | Hình, bảng, `tom_tat.json` và `nhat_ky.log` |
-| `tai_lieu/` | Báo cáo, slide và từ điển dữ liệu |
-
-## 7. Các lớp và mô-đun nạp dữ liệu
-
-| Tên | Tệp | Trách nhiệm |
+| Tên lớp | Tệp | Trách nhiệm |
 |---|---|---|
-| `NguonDuLieu` | `src/nyc_tai_nan/lop_co_so.py` | Quy định phương thức đọc và kiểm tra tệp cho các bộ nạp |
-| `LoiDuAnError` | `src/nyc_tai_nan/lop_co_so.py` | Lớp gốc cho ngoại lệ của dự án |
-| `LoiNapDuLieuError` | `src/nyc_tai_nan/lop_co_so.py` | Báo lỗi đọc tệp hoặc tải dữ liệu từ API |
-| `ThieuCotError` | `src/nyc_tai_nan/lop_co_so.py` | Báo bảng đầu vào thiếu cột bắt buộc |
-| `NapTepCsv` | `src/nyc_tai_nan/nap.py` | Đọc CSV tai nạn thành DataFrame |
-| `NapApiThoiTietHourlyNYC` | `src/nyc_tai_nan/nap.py` | Tải thời tiết theo giờ và đọc JSON thành bảng quận–giờ |
-| `nap_du_lieu` | `src/nyc_tai_nan/nap.py` | Hàm tiện ích nạp dữ liệu theo đường dẫn |
+| `NguonDuLieu` (trừu tượng) | `lop_co_so.py` | Quy định phương thức `doc()` chung cho mọi nguồn dữ liệu. |
+| `NapTepCsv` | `nap.py` | Đọc tệp CSV tai nạn thành DataFrame. |
+| `NapApiThoiTietHourlyNYC` | `nap.py` | Đọc (hoặc tải) JSON thời tiết theo giờ và chuyển thành bảng quận–giờ. |
+| `BoNapDuLieu` | `nap.py` | Nhận nhiều `NguonDuLieu` và gọi `doc()` trên từng nguồn mà không phân nhánh theo định dạng. |
+| `CauHinh` | `cau_hinh.py` | Đọc `cau_hinh.yaml`, kiểm tra giá trị và cấp tham số cho các khâu. |
+| `LamSachCoSo` | `lam_sach.py` | Cung cấp các hàm kiểm tra và loại bản ghi trùng dùng chung cho hai lớp làm sạch. |
+| `LamSachTaiNan` | `lam_sach.py` | Làm sạch dữ liệu tai nạn: thời gian, quận, tọa độ, thương vong, danh mục. |
+| `LamSachThoiTiet` | `lam_sach.py` | Làm sạch dữ liệu thời tiết và phân loại nhóm thời tiết. |
+| `GhepDuLieu` | `lam_sach.py` | Ghép tai nạn với thời tiết theo khóa quận–giờ UTC và thống kê kết quả ghép. |
+| `LamSachDuLieu` | `lam_sach.py` | Tạo và điều phối `LamSachTaiNan`, `LamSachThoiTiet`, `GhepDuLieu` dùng chung một cấu hình. |
+| `TaoBangPhanTich` | `lam_sach.py` | Tổng hợp tai nạn theo quận–giờ trên khung thời tiết và xác định các biến kiểm soát. |
+| `TongHopThoiTiet` | `phan_tich.py` | Tính thống kê, số vụ kỳ vọng và mức chênh so với giờ khô để bảng và biểu đồ dùng chung một công thức. |
+| `KetQuaPhanTich` | `phan_tich.py` | Lưu kết quả phân tích, truy xuất theo khóa và chuyển thành từ điển. |
+| `BieuDoCoSo` (trừu tượng) | `bieu_do.py` | Định nghĩa `luu()` dùng chung, gọi `ve()` để lớp con tự vẽ. |
+| `BieuDoChenhLechThoiTiet` | `bieu_do.py` | Vẽ mức chênh số vụ theo nhóm thời tiết. |
+| `BieuDoChenhLechTheoThoiGian` | `bieu_do.py` | Vẽ bản đồ nhiệt mức chênh theo khung giờ và loại ngày. |
+| `BieuDoSoGioQuanSat` | `bieu_do.py` | Vẽ cơ cấu quận–giờ đủ điều kiện so sánh. |
+| `BieuDoThuongVong` (trừu tượng) | `bieu_do.py` | Cung cấp cách vẽ điểm chung cho hai biểu đồ thương vong. |
+| `BieuDoBiThuongMoiVu` | `bieu_do.py` | Vẽ số người bị thương trung bình mỗi vụ theo nhóm thời tiết. |
+| `BieuDoTuVongTren1000Vu` | `bieu_do.py` | Vẽ số người tử vong trên 1.000 vụ theo nhóm thời tiết. |
+| `BoVeBieuDo` | `bieu_do.py` | Tạo một `TongHopThoiTiet`, truyền cho cả năm biểu đồ và vẽ tất cả. |
+| `BoHinhDaVe` | `bieu_do.py` | Lưu danh sách hình đã vẽ và cho truy xuất theo tên hoặc chỉ số. |
+| `LoiDuAnError` | `lop_co_so.py` | Lớp gốc (kế thừa `Exception`) của mọi ngoại lệ do nhóm định nghĩa. |
+| `LoiNapDuLieuError` | `lop_co_so.py` | Báo lỗi khi tệp không đọc được hoặc dữ liệu tải về sai cấu trúc. |
+| `ThieuCotError` | `lop_co_so.py` | Báo bảng đầu vào thiếu cột bắt buộc. |
+| `CotToanThieuError` | `lop_co_so.py` | Báo cột thiết yếu có toàn bộ giá trị thiếu. |
+| `CauHinhError` | `lop_co_so.py` | Báo cấu hình hoặc tham số không hợp lệ (ví dụ hai bảng trùng tên cột ngoài khóa ghép). |
+| `BangRongError` | `lop_co_so.py` | Báo bảng dữ liệu rỗng. |
 
-## 8. Quyết định làm sạch dữ liệu
+**Kế thừa.** `NapTepCsv` và `NapApiThoiTietHourlyNYC` kế thừa `NguonDuLieu` và ghi đè `doc()`; các lớp biểu đồ kế thừa `BieuDoCoSo` (hai biểu đồ thương vong qua `BieuDoThuongVong`); `LamSachTaiNan` và `LamSachThoiTiet` kế thừa `LamSachCoSo`; mọi ngoại lệ kế thừa `LoiDuAnError`.
 
-Các quy tắc dưới đây là định hướng xử lý; cần đối chiếu với phiên bản `lam_sach.py` và kết quả kiểm thử thực tế trước khi xem là quy tắc đã triển khai hoàn chỉnh.
+**Quan hệ chứa.** `BoNapDuLieu` nhận các `NguonDuLieu` (kết tập) nên thay nguồn khi kiểm thử không cần sửa bộ nạp; `LamSachDuLieu` tự tạo `LamSachTaiNan`, `LamSachThoiTiet`, `GhepDuLieu` (hợp thành); `BoVeBieuDo` tạo và quản lý `TongHopThoiTiet` dùng chung cho cả năm biểu đồ.
 
-| Vấn đề | Hướng xử lý | Lưu ý |
+## Quyet dinh lam sach du lieu
+
+Nguyên tắc: ưu tiên bảo toàn bản ghi, chỉ khôi phục khi có căn cứ, không thay dữ liệu thiếu bằng giả định tùy ý.
+
+| Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 |---|---|---|
-| Thiếu tên quận ở dữ liệu tai nạn | Khôi phục từ tọa độ hợp lệ khi xác định được quận; đánh dấu chưa xác định nếu không đủ căn cứ | Không tự gán quận |
-| Bản ghi có dấu hiệu trùng | Đối chiếu các trường gốc, mã vụ, loại phương tiện và thông tin liên quan trước khi loại | Ghi lại số dòng bị loại và tiêu chí |
-| Giờ tai nạn nhập nhằng do DST | Giữ giờ địa phương; chỉ tạo UTC khi xác định được offset/thời điểm | Không tự suy đoán lần 01:00 |
-| Quận hoặc thời gian không xác định | Giữ nhãn trạng thái riêng và báo cáo số lượng | Không âm thầm loại khỏi dữ liệu |
-| Dữ liệu thời tiết thiếu | Kiểm tra theo từng biến, quận và thời điểm | Phân biệt giá trị thiếu với giá trị bằng 0 |
+| Bản ghi trùng (toàn dòng, `COLLISION_ID`, khóa quận–giờ UTC của thời tiết) | Kiểm tra trùng, giữ bản ghi đầu tiên. | Tránh đếm lặp vụ tai nạn và nhân bản bản ghi khi ghép. |
+| Nghi trùng theo thời gian và vị trí | Giữ nguyên. | Chưa đủ căn cứ xác định cùng một vụ; loại sẽ làm mất vụ thật. |
+| Thiếu thông tin quận | Khôi phục từ tọa độ hợp lệ và ranh giới GeoJSON (470.944 giá trị, 69,79% số vụ thiếu quận). | Tận dụng thông tin địa lý sẵn có để tăng khả năng ghép mà không suy đoán. |
+| Tên quận chưa thống nhất | Chuẩn hóa chuỗi, đối chiếu danh sách năm quận hợp lệ. | Thống nhất khóa địa lý giữa hai nguồn, tránh ghép sai khu vực. |
+| Tọa độ ngoài phạm vi NYC (8.563 bản ghi) | Chuyển thành giá trị thiếu, giữ quận hợp lệ. | Tránh dùng tọa độ sai để xác định quận; không mất bản ghi. |
+| Thiếu tọa độ | Giữ giá trị thiếu và đánh dấu. | Không có căn cứ để khôi phục tọa độ. |
+| Ngày giờ dạng chuỗi và Unix timestamp | Chuyển sang datetime UTC; kiểm tra mốc đầu giờ và phạm vi thời gian. | Đồng bộ khóa thời gian giữa hai nguồn. |
+| Thời điểm nhập nhằng hoặc không tồn tại do DST (312 khóa) | Gán `NaT` cho `gio_utc`, giữ ngày giờ gốc, báo riêng số lượng. | Không suy đoán lần xuất hiện của giờ lặp; không tự ý loại hay gán giờ thay thế. |
+| Thương vong kiểu số thực | Chuyển sang `Int64`. | Số người là số nguyên không âm và phân biệt được thiếu với 0. |
+| Thương vong âm hoặc không nguyên | Chuyển thành giá trị thiếu. | Giá trị không hợp lệ không nên đi vào thống kê. |
+| Thiếu tổng bị thương (18) / tử vong (31) | Khôi phục khi cả ba thành phần hợp lệ. | Tổng suy ra chắc chắn từ các thành phần. |
+| Tổng thương vong không khớp thành phần (14.974 lượt bị thương, 145 lượt tử vong) | Giữ tổng hợp lệ và đánh dấu sai lệch. | Chưa đủ căn cứ biết thành phần hay tổng bị sai. |
+| Thiếu địa chỉ, phương tiện, yếu tố góp phần | Giữ nguyên. | Không đủ căn cứ khôi phục. |
+| Loại phương tiện và yếu tố góp phần chưa nhất quán | Chuẩn hóa chữ hoa, khoảng trắng, chuỗi rỗng; không gộp nhãn khác nghĩa. | Giảm phân mảnh danh mục mà không đổi ý nghĩa. |
+| Giá trị thời tiết ngoài miền hợp lệ; timestamp không tròn giờ | Giá trị sai thành thiếu; loại bản ghi không tròn giờ hoặc trùng khóa; giữ nguyên giá trị 0 hợp lệ. | Bảo đảm khóa ghép hợp lệ; mưa/tuyết bằng 0 không phải dữ liệu thiếu. |
+| Thiếu bản ghi thời tiết tại một quận–giờ | Không tự tạo bản ghi thay thế. | Không gán điều kiện thời tiết thiếu căn cứ. |
+| Tai nạn không ghép được thời tiết | Left join `many_to_one`, giữ bản ghi, nhóm `KHONG_XAC_DINH`, biến thời tiết để thiếu. | Bảo toàn dữ liệu tai nạn, không nhân bản bản ghi. |
+| Vụ không có khóa hợp lệ khi xây bảng phân tích (204.150 vụ, 8,87%) | Không đưa vào bảng quận–giờ nhưng vẫn giữ trong bảng chi tiết; không thay bằng thời tiết trung bình toàn thành phố. | Giữ đúng đơn vị quận–giờ, không làm mờ khác biệt thời tiết giữa các quận. |
+| Quận–giờ không có tai nạn | Gán số vụ và thương vong bằng 0; thương vong tổng hợp bằng `sum(min_count=1)`. | Tránh đánh giá cao số vụ trung bình khi chỉ xét giờ có tai nạn. |
 
-## 9. Kiểm thử
+**Thống kê làm sạch** (`thong_ke_lam_sach`, trùng `ket_qua/tom_tat.json`): `gia_tri_thieu` = 470993, `ban_ghi_trung` = 0, `kieu_sai` = 17294, `danh_muc_chuan_hoa` = 7210876.
 
-Kiểm tra cú pháp mô-đun nạp:
+**Kết quả kiểm soát chất lượng (trước → sau):**
 
-```powershell
-.\.venv\Scripts\python.exe -m py_compile src/nyc_tai_nan/nap.py
-```
+| Chỉ tiêu | Trước | Sau |
+|---|---:|---:|
+| Bản ghi thiếu quận | 674.813 | 203.869 |
+| Thiếu tổng số người bị thương | 18 | 0 |
+| Thiếu tổng số người tử vong | 31 | 0 |
+| Bản ghi có tọa độ ngoài phạm vi | 8.563 | 0 |
+| Bản ghi trùng (tai nạn / thời tiết) | 0 / 0 | 0 / 0 |
+| Số nhãn loại phương tiện 1 | 1.985 | 1.389 |
+| Số nhãn loại phương tiện 2 | 2.222 | 1.553 |
+| Số nhãn yếu tố 1 và 2 (mỗi cột) | 70 | 68 |
+| Số bản ghi tai nạn | 2.301.644 | 2.301.644 |
+| Số bản ghi thời tiết | 627.840 | 627.840 |
 
-Chạy các bài kiểm thử hiện có:
+Các khuyết tật có thể chồng lấp trên cùng bản ghi nên không cộng trực tiếp. Số vụ đủ điều kiện phân tích: 2.097.494 (91,13%).
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest
-```
+**Nhóm thời tiết** (ngưỡng và thứ tự ưu tiên trong `cau_hinh.yaml`): `Kho_rao` (nhóm tham chiếu), `Mua_nhe`, `Mua_vua`, `Mua_lon` (gộp thành mưa vừa–lớn khi tổng hợp), `Tuyet_Bang`, `Sau_mua` (giờ không mưa, không tuyết ngay sau giờ có mưa), `KHONG_XAC_DINH` (chỉ dùng trong thống kê mô tả, không đưa vào phép so sánh).
 
-Khi cập nhật quy ước thời gian hoặc cấu trúc dữ liệu, cần kiểm thử tối thiểu:
+## Ket qua chinh
 
-- Đọc CSV tai nạn và JSON thời tiết.
-- Unix timestamp được diễn giải là UTC.
-- `gio_local` được chuyển đổi bằng `America/New_York`.
-- Ngày chuyển DST có 23 giờ và 25 giờ địa phương tương ứng.
-- Không có timestamp UTC trùng trong cùng quận.
-- Xử lý riêng các bản ghi tai nạn không xác định được UTC.
-- Khóa quận và khóa thời gian có cùng kiểu dữ liệu trước khi ghép.
+**Trả lời câu hỏi phân tích.** So với giờ khô cùng quận, năm, mùa, loại ngày và khung giờ, số vụ tai nạn mỗi quận–giờ trong mẫu cao hơn **5,44% khi mưa nhẹ**, **15,88% khi mưa vừa–lớn** và **9,21% khi có tuyết**. Ở cả ba nhóm, mức chênh lớn hơn vào chiều tối và ban đêm so với ban ngày. Khi gộp hai khung giờ, mức chênh cao hơn vào ngày thường với mưa vừa–lớn, cao hơn vào cuối tuần với tuyết và ít thay đổi theo loại ngày với mưa nhẹ.
 
-## 10. Kết quả hiện có
+**Mức chênh lệch số vụ mỗi quận–giờ so với giờ khô:**
 
-Đã kiểm tra bước nạp dữ liệu thời tiết UTC v2 với 5 quận, tổng cộng 627.840 bản ghi. DataFrame đọc được có kích thước `(627840, 13)` và không có giá trị `NaT` trong `gio_utc`. Kiểm tra chuyển đổi giờ địa phương tại hai ngày DST năm 2023 cho kết quả 23 giờ vào ngày 12/03/2023 và 25 giờ vào ngày 05/11/2023 ở cả 5 quận.
+| Nhóm thời tiết | Số quận–giờ đủ điều kiện | Chung (%) | Ban ngày (%) | Chiều tối–đêm (%) | Ngày thường (%) | Cuối tuần (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| Mưa nhẹ | 76.255 | +5,44 | −1,00 | +13,83 | +5,43 | +5,47 |
+| Mưa vừa–lớn | 3.491 | +15,88 | +7,60 | +21,38 | +16,80 | +5,84 |
+| Tuyết/băng | 9.651 | +9,21 | +7,91 | +10,74 | +4,05 | +28,19 |
+| Sau mưa | 16.523 | +4,70 | −0,99 | +11,02 | +4,58 | +5,48 |
 
-Các chỉ số trả lời câu hỏi nghiên cứu và kết quả ghép cuối cùng sẽ được cập nhật sau khi tích hợp, kiểm thử `lam_sach.py`, `phan_tich.py`, `bieu_do.py` và đối chiếu với `ket_qua/tom_tat.json`.
+**Diễn giải chính:**
 
-## 11. Môi trường
+- Mưa vừa–lớn có mức chênh cao nhất, hơn mưa nhẹ 10,44 điểm phần trăm; nhưng mưa nhẹ chiếm khoảng 72% trong 105.920 quận–giờ đủ điều kiện (mưa vừa–lớn 3,30%) nên tổng số vụ vượt kỳ vọng ở mưa nhẹ gấp khoảng 7,47 lần.
+- Với mưa nhẹ, số vụ thấp hơn giờ khô 1,00% vào ban ngày nhưng cao hơn 13,83% vào chiều tối–đêm; phần tăng lớn hơn phần giảm nên mức chênh chung vẫn dương.
+- Tuyết thấp nhất vào ngày thường (+4,05%), cao nhất vào cuối tuần (+28,19%); mưa vừa–lớn giảm từ +16,80% (ngày thường) xuống +5,84% (cuối tuần); mưa nhẹ gần như không đổi.
+- Chỉ 3.491 trong 7.377 quận–giờ mưa vừa–lớn (47,3%) được giữ lại sau các điều kiện so sánh, nên chưa suy rộng +15,88% cho mọi giờ mưa vừa–lớn.
+- Mưa vừa–lớn ban ngày: +8,32% vào cuối tuần (112 quận–giờ) và +7,57% vào ngày thường (637 quận–giờ). Chỉ lệch hai vụ là kết quả đảo chiều, nên chưa kết luận được xu hướng.
 
-Bước nạp dữ liệu đã được chạy trên Windows bằng PowerShell trong môi trường ảo `.venv`. Các thư viện sử dụng trong bước nạp gồm pandas, requests và PyYAML (được cài theo `requirements.txt`).
+**Thương vong theo nhóm thời tiết** (tính trên các vụ ghép được thời tiết, chưa điều chỉnh theo quận và thời gian):
 
-Kiểm tra phiên bản Python:
+| Nhóm thời tiết | Số vụ | Người bị thương trung bình mỗi vụ | Người tử vong trên 1.000 vụ |
+|---|---:|---:|---:|
+| Giờ khô | 1.684.405 | 0,34 | 1,68 |
+| Mưa nhẹ | 275.308 | 0,35 | 1,28 |
+| Mưa vừa–lớn | 26.356 | 0,37 | 1,52 |
+| Tuyết | 42.722 | 0,25 | 1,15 |
+| Sau mưa | 68.703 | 0,35 | 1,41 |
 
-```powershell
-.\.venv\Scripts\python.exe --version
-```
+**Năm biểu đồ** (`ket_qua/hinh/`): mức chênh theo nhóm thời tiết; mức chênh theo khung giờ và loại ngày; cơ cấu quận–giờ đủ điều kiện; số người bị thương trung bình mỗi vụ; số người tử vong trên 1.000 vụ.
+
+**Giới hạn của kết quả:**
+
+- Chỉ phản ánh mối liên hệ, chưa chứng minh nhân quả do thiếu dữ liệu lưu lượng giao thông, tốc độ, hành vi người lái và hạ tầng; số vụ giảm không đồng nghĩa rủi ro mỗi chuyến đi giảm.
+- Ngưỡng 12 quận–giờ loại ô quá ít quan sát nhưng thu hẹp phạm vi; kết quả có thể đổi theo ngưỡng.
+- Thời tiết cấp quận (một điểm đại diện) chưa phản ánh điều kiện tại từng địa điểm; bản ghi thiếu quận hoặc giờ UTC không ghép được và có thể gây sai lệch lựa chọn (8,87% số vụ).
+- Chỉ tiêu thương vong chưa điều chỉnh theo biến kiểm soát.
+- Chỉ dùng thống kê mô tả, chưa kiểm định giả thuyết hay ước lượng khoảng tin cậy nên chưa khẳng định ý nghĩa thống kê.
+- Dữ liệu 2026 chỉ đến 27/10/2026; kết quả tại NYC không suy rộng trực tiếp cho thành phố khác.
+
+## Moi truong
+
+- Hệ điều hành đã chạy thử: Windows 11.
+- Phiên bản Python: 3.14.7
+- Thư viện chính: pandas 3.1.1, numpy 2.5.5, geopandas 1.2.1 (cùng shapely, pyogrio, pyproj) để khôi phục quận từ tọa độ, matplotlib 3.11.2 và seaborn 0.13.2 để vẽ biểu đồ, PyYAML 6.0.4 để đọc cấu hình, requests 2.34.2 để gọi API thời tiết, pytest 9.2.0 để kiểm thử.
+- Seed: 42.

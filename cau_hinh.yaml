@@ -1,5 +1,5 @@
-# Đường dẫn được tính từ thư mục gốc của dự án.
 seed: 42
+# Đường dẫn được tính từ thư mục gốc của dự án.
 duong_dan:
   raw: data/raw
   external: data/external
@@ -200,3 +200,9 @@ bieu_do:
     duong_chuan: "#64748B"
     khong_du: "#D1D5DB"
     thang_mau_nhiet: "RdBu_r"
+
+thong_tin_du_an:
+  nhom: "08"
+  thanh_vien: ["24280005", "24280016", "24280021", "24280022"]
+  cau_hoi: "Số vụ tai nạn giao thông mỗi giờ ở NYC trong giờ mưa nhẹ, mưa vừa–lớn 
+  và tuyết cao hơn hay thấp hơn bao nhiêu phần trăm so với giờ khô cùng năm, mùa, loại ngày và khung giờ?"
