@@ -84,10 +84,9 @@ phan_loai_thoi_tiet:
     tinh_ca_tuyet: true
     cung_nguon_thoi_tiet: true
   kho_rao:
-    # Nếu không đủ dữ liệu để xác nhận toàn bộ khoảng thời gian trước đó không có mưa hoặc tuyết,
-    # phân loại là KHONG_XAC_DINH.
+    # Nếu giờ hiện tại khô và không thỏa điều kiện Sau_mua,
+    # phân loại là Kho_rao.
     yeu_cau_du_lich_su_kho: false
-
 xu_ly_quan:
   cot_quan: quan
   cot_toa_do: [vi_do, kinh_do]
@@ -105,15 +104,8 @@ xu_ly_quan:
     tep: borough_boundaries.geojson
     cot_ten_quan: boroname
 
-  thoi_tiet_cho_quan_khong_xac_dinh:
-    nhan_nguon: TRUNG_BINH_NYC
-    cot_gio: gio_utc
-    cac_quan: [MANHATTAN, BROOKLYN, QUEENS, BRONX, "STATEN ISLAND"]
-    cot_lay_trung_binh: [nhiet_do, luong_mua, tuyet, toc_do_gio, do_che_phu_may]
-    so_quan_hop_le_toi_thieu_moi_bien: 5
-
 phan_tich:    
-  # Don vi quan sat la quan-gio: moi dong trong bang sau lam sach la mot (quan, gio_utc)         
+  # Mỗi dòng trong bảng phân tích tương ứng một (quan, gio_utc).  
   cot_so_vu: so_vu
   cot_thuong_vong: [so_nguoi_bi_thuong, so_nguoi_tu_vong]
   nhom_goc: Kho_rao         # nhom so sanh (moc 0%)
