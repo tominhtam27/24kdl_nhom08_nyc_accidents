@@ -21,7 +21,7 @@ Man hinh chi in mot dong "[xong] <giai doan>" cho moi giai doan hoan tat; chi ti
 Thoat 0 neu thanh cong, khac 0 neu co loi (kem thong bao ro tep/cot, khong in traceback).
 
 Dau vao:
-    data/raw/traffic_accidents.csv
+    data/raw/traffic_accidents_part1..8.csv  (chay.py tu ghep thanh traffic_accidents.csv)
     data/raw/thoi_tiet_nyc_utc_v2.json   (thieu thi giai doan nap tu tai tu Open-Meteo,
                                           can mang, chi lan dau; co roi thi khong goi API
                                           va khong ghi de)
@@ -34,6 +34,7 @@ import inspect
 import json
 import logging
 import platform
+import shutil
 import sys
 import time
 from collections.abc import Mapping
@@ -172,6 +173,32 @@ def _lay_cau_hinh(cfg: CauHinh, khoa: str, mac_dinh: object) -> object:
 def _liet_ke(thu_muc: Path, mau: str) -> list[str]:
     """Liet ke tep theo mau, duong dan tuong doi tu goc du an, dau gach cheo xuoi."""
     return sorted(p.relative_to(GOC_DU_AN).as_posix() for p in thu_muc.glob(mau))
+
+def ghep_du_lieu_tai_nan(thu_muc_raw: Path, ten_tep: str) -> None:
+    """Ghep traffic_accidents_part*.csv thanh tep goc neu tep goc chua co.
+
+    Tep goc (~570 MB) vuot gioi han 100 MB cua GitHub nen duoc chia thanh nhieu phan.
+    """
+    dich = thu_muc_raw / ten_tep
+    if dich.is_file():
+        return
+    mau = f"{dich.stem}_part*{dich.suffix}"
+    cac_phan = sorted(
+        thu_muc_raw.glob(mau),
+        key=lambda p: int(p.stem.rsplit("part", 1)[-1]),
+    )
+    if not cac_phan:
+        return  # de _kiem_tra_dau_vao bao loi thieu tep nhu cu
+    logger.info("Ghep %d phan thanh %s", len(cac_phan), dich)
+    tam = dich.with_name(dich.name + ".tmp")
+    with tam.open("wb") as out:
+        for i, phan in enumerate(cac_phan):
+            with phan.open("rb") as f:
+                dong_tieu_de = f.readline()
+                if i == 0:
+                    out.write(dong_tieu_de)  # chi giu tieu de cua phan dau
+                shutil.copyfileobj(f, out)
+    tam.replace(dich)  # ghi tam roi doi ten, tranh de lai tep ghep do dang
 
 
 def _kiem_tra_dau_vao(cfg: CauHinh, thu_muc_raw: Path) -> None:
@@ -423,11 +450,10 @@ def dam_bao_co_du_lieu_thoi_tiet(
             f"hoac chep {tep.name} tu Google Drive vao {tep.parent}."
         ) from loi
 
-
-
 def _nap(cfg: CauHinh, thu_muc_raw: Path, thu_muc_interim: Path) -> object:
     """Tai thoi tiet neu thieu, kiem tra dau vao roi nap du lieu tai nan va thoi tiet."""
     dam_bao_co_du_lieu_thoi_tiet(cfg, thu_muc_raw, thu_muc_interim)
+    ghep_du_lieu_tai_nan(thu_muc_raw, cfg["nguon_du_lieu.tai_nan"])
     _kiem_tra_dau_vao(cfg, thu_muc_raw)
     du_lieu_tho = nap_du_lieu(thu_muc_raw)
     logger.info("Da nap (tai nan + thoi tiet): %s", getattr(du_lieu_tho, "shape", "?"))

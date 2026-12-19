@@ -4,22 +4,23 @@
 - **Lớp:** 24KDL — **Nhóm:** 08.
 - **Đề tài:** Phân tích ảnh hưởng của thời tiết đến số vụ tai nạn giao thông tại New York City (2012–2026).
 
-## 1. Đường dẫn tải dữ liệu
+## 1. Dữ liệu nằm ở đâu
 
-Do tổng dung lượng bộ dữ liệu vượt quá 200 MB, nhóm cung cấp dữ liệu qua Google Drive thay vì đính kèm toàn bộ trong tệp ZIP nộp bài, theo mục 7 của đề đồ án.
+Theo hướng dẫn nộp bài, dữ liệu thô được đặt trong `data/raw/` của kho Git, nên **sau khi clone không cần tải thêm gì** để chạy chương trình.
 
-**Thư mục tải dữ liệu của nhóm:** [Google Drive – Dữ liệu nhóm 08](https://drive.google.com/drive/folders/1TzViYZq862PsWG7_atoi7QqYf-_zFkL7)
+Riêng tệp tai nạn gốc `traffic_accidents.csv` nặng 597.795.676 byte, vượt giới hạn 100 MB mỗi tệp của GitHub. Vì vậy trong kho tệp này được chia thành 8 phần `traffic_accidents_part1.csv` … `traffic_accidents_part8.csv`; mỗi phần có dòng tiêu đề riêng. Khi chạy `chay.py`, chương trình tự ghép 8 phần thành `data/raw/traffic_accidents.csv` nếu tệp này chưa có (xem mục 4).
 
-Tải các tệp theo bảng dưới đây, giữ nguyên tên và nội dung, sau đó đặt đúng thư mục. Không chỉnh sửa trực tiếp các tệp dữ liệu gốc.
+Bản dữ liệu gốc đầy đủ của nhóm vẫn có trên Google Drive để đối chiếu: [Google Drive – Dữ liệu nhóm 08](https://drive.google.com/drive/folders/1TzViYZq862PsWG7_atoi7QqYf-_zFkL7). Nếu muốn dùng tệp gốc, tải `traffic_accidents.csv` từ Drive, giữ nguyên tên và đặt vào `data/raw/`; khi tệp này đã có, `chay.py` bỏ qua bước ghép. Không chỉnh sửa trực tiếp các tệp dữ liệu.
 
 ## 2. Danh sách tệp và vị trí lưu
 
-| Tên tệp | Vị trí lưu | Nội dung và nguồn | Vai trò |
+| Tên tệp | Vị trí | Nội dung và nguồn | Vai trò |
 |---|---|---|---|
-| `traffic_accidents.csv` | `data/raw/` | Tai nạn giao thông NYC; bản CSV tải từ [Hugging Face](https://huggingface.co/datasets/pavan-data-lab/nyc-traffic-accidents) | Bắt buộc |
-| `thoi_tiet_nyc_utc_v2.json` | `data/raw/` | Thời tiết theo giờ của 5 quận; [Open-Meteo Historical Weather API](https://open-meteo.com/), thời gian Unix timestamp quy về UTC | Bắt buộc; phiên bản dùng để tích hợp và phân tích |
-| `borough_boundaries.geojson` | `data/external/` | Ranh giới hành chính của 5 quận NYC | Bắt buộc; khôi phục thông tin quận từ tọa độ |
-| `thoi_tiet_nyc_hourly.json` | `data/raw/` | Phiên bản dữ liệu thời tiết ban đầu từ Open-Meteo | Đối chiếu, lưu trữ; không cần cho lần chạy chính thức |
+| `traffic_accidents_part1.csv` … `part8.csv` | `data/raw/` (trong kho Git) | Tai nạn giao thông NYC, chia từ `traffic_accidents.csv` tải từ [Hugging Face](https://huggingface.co/datasets/pavan-data-lab/nyc-traffic-accidents) | Bắt buộc |
+| `traffic_accidents.csv` | `data/raw/` (sinh ra khi chạy `chay.py`, không đưa lên Git) | Tệp ghép từ 8 phần ở trên | Bắt buộc; tự tạo |
+| `thoi_tiet_nyc_utc_v2.json` | `data/raw/` (trong kho Git) | Thời tiết theo giờ của 5 quận; [Open-Meteo Historical Weather API](https://open-meteo.com/), thời gian Unix timestamp quy về UTC | Bắt buộc; phiên bản dùng để tích hợp và phân tích |
+| `borough_boundaries.geojson` | `data/external/` (trong kho Git) | Ranh giới hành chính của 5 quận NYC | Bắt buộc; khôi phục thông tin quận từ tọa độ |
+| `thoi_tiet_nyc_hourly.json` | Chỉ có trên Google Drive, không đưa lên Git | Phiên bản dữ liệu thời tiết ban đầu từ Open-Meteo | Đối chiếu, lưu trữ; không cần cho lần chạy chính thức |
 
 Phạm vi nghiên cứu: từ 01/07/2012 đến hết 27/10/2026 theo giờ địa phương New York (`America/New_York`), gồm Manhattan, Brooklyn, Queens, Bronx và Staten Island.
 
@@ -27,55 +28,103 @@ Theo báo cáo, dữ liệu tai nạn có 2.301.644 dòng và 29 cột; mỗi ph
 
 ## 3. Dung lượng và mã băm SHA-256
 
-Thông tin được trích từ Bảng A.1, Phụ lục A.2 của báo cáo đồ án. Dùng để đối chiếu đúng phiên bản dữ liệu đã sử dụng.
+### 3.1. Các tệp trong kho Git
+
+| Tên tệp | Dung lượng (byte) | SHA-256 |
+|---|---:|---|
+| `traffic_accidents_part1.csv` | 66412839 | `DA96EC0597B294634EFBD9714C95BD427A8B18EED00E731643F22422B82B6A3E` |
+| `traffic_accidents_part2.csv` | 66567919 | `4976898A8C43D6131A1CFB05972125DF75EFE5B5BA5A270408CB24D6A6DE62AD` |
+| `traffic_accidents_part3.csv` | 67717422 | `0680A54DB9250C83B742E1DCEF43CD1EA85E3FE994E589C07C579F27420D007A` |
+| `traffic_accidents_part4.csv` | 68203627 | `BD6B036D3793FF8D70DC8F9DE92AC36FCCC05B5370B1D9C530FB4CA3B8E9478A` |
+| `traffic_accidents_part5.csv` | 67829830 | `83E4893F3CAD1B7C9E3F4CA04675A78055073B95925BB2C8E645BF74A3D62E60` |
+| `traffic_accidents_part6.csv` | 68480383 | `9099CC3E74249B3D14535169DD73A059CBFCC5877BE92DCC1C8637E7784683ED` |
+| `traffic_accidents_part7.csv` | 67439081 | `2E590B95CC125930EDA38F84EF2FCA47F4C73755245FEDA5F79B2C5FFF516FDB` |
+| `traffic_accidents_part8.csv` | 45386354 | `50B424678C93E9CB8E648F335A35C25CCACF9302F85D7BA42FB319A8AFAE4968` |
+| `thoi_tiet_nyc_utc_v2.json` | 23566283 | `A4C5F19F1AB9C91AA75BFD54EA78113A6C98CBEA57A6852D73E73238A8784995` |
+| `borough_boundaries.geojson` | 143529 | `97078B81A8AA677E5192545D4BFFF471C8A7358C72554B69049A0DBF836A7CC9` |
+
+Tổng dung lượng 8 phần tai nạn: 518.037.455 byte.
+
+### 3.2. Tệp gốc trên Google Drive (chỉ để đối chiếu)
+
+Thông tin trích từ Bảng A.1, Phụ lục A.2 của báo cáo đồ án.
 
 | Tên tệp | Dung lượng (byte) | SHA-256 |
 |---|---:|---|
 | `traffic_accidents.csv` | 597795676 | `F35CF1C763DC88C9103FE118BAB6360B55BA30E669218D2A5BF6BCA3B4AFE7C8` |
 | `thoi_tiet_nyc_hourly.json` | 33622070 | `CD1055B4BE165E25E31FA8B6BFCCD09BAA75A48E54B4067B1F547D487719F9F8` |
-| `thoi_tiet_nyc_utc_v2.json` | 23566283 | `A4C5F19F1AB9C91AA75BFD54EA78113A6C98CBEA57A6852D73E73238A8784995` |
-| `borough_boundaries.geojson` | 143529 | `97078B81A8AA677E5192545D4BFFF471C8A7358C72554B69049A0DBF836A7CC9` |
 
-Tổng dung lượng của bốn tệp: 655.127.558 byte.
+Lưu ý: 8 phần trong kho được tạo bằng pandas (đọc từng khối 300.000 dòng rồi ghi lại), nên tệp ghép từ các phần **nhỏ hơn và có mã SHA-256 khác** tệp gốc (khoảng 494 MiB so với 570 MiB). Nguyên nhân là pandas chuẩn hóa cách ghi số thực, dấu nháy và kiểu xuống dòng; giá trị dữ liệu và số dòng không đổi. Vì vậy mã SHA-256 của tệp gốc ở mục 3.2 chỉ áp dụng khi dùng chính tệp gốc tải từ Drive. Với bản trong kho, hãy đối chiếu theo từng phần ở mục 3.1.
 
-Tại thư mục gốc của dự án, kiểm tra kích thước và SHA-256 bằng PowerShell:
+### 3.3. Kiểm tra bằng PowerShell
+
+Tại thư mục gốc của dự án, chạy:
 
 ```powershell
-Get-ChildItem data/raw,data/external -File -Recurse |
-Where-Object {
-    $_.Name -in @(
-        "traffic_accidents.csv",
-        "thoi_tiet_nyc_hourly.json",
-        "thoi_tiet_nyc_utc_v2.json",
-        "borough_boundaries.geojson"
-    )
-} | ForEach-Object {
-    [PSCustomObject]@{
-        Tep = $_.Name
-        DungLuong = $_.Length
-        SHA256 = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
-    }
-} | Format-List
+$mong_doi = @(
+    @{ Tep = "data/raw/traffic_accidents_part1.csv"; Byte = 66412839; SHA256 = "DA96EC0597B294634EFBD9714C95BD427A8B18EED00E731643F22422B82B6A3E" },
+    @{ Tep = "data/raw/traffic_accidents_part2.csv"; Byte = 66567919; SHA256 = "4976898A8C43D6131A1CFB05972125DF75EFE5B5BA5A270408CB24D6A6DE62AD" },
+    @{ Tep = "data/raw/traffic_accidents_part3.csv"; Byte = 67717422; SHA256 = "0680A54DB9250C83B742E1DCEF43CD1EA85E3FE994E589C07C579F27420D007A" },
+    @{ Tep = "data/raw/traffic_accidents_part4.csv"; Byte = 68203627; SHA256 = "BD6B036D3793FF8D70DC8F9DE92AC36FCCC05B5370B1D9C530FB4CA3B8E9478A" },
+    @{ Tep = "data/raw/traffic_accidents_part5.csv"; Byte = 67829830; SHA256 = "83E4893F3CAD1B7C9E3F4CA04675A78055073B95925BB2C8E645BF74A3D62E60" },
+    @{ Tep = "data/raw/traffic_accidents_part6.csv"; Byte = 68480383; SHA256 = "9099CC3E74249B3D14535169DD73A059CBFCC5877BE92DCC1C8637E7784683ED" },
+    @{ Tep = "data/raw/traffic_accidents_part7.csv"; Byte = 67439081; SHA256 = "2E590B95CC125930EDA38F84EF2FCA47F4C73755245FEDA5F79B2C5FFF516FDB" },
+    @{ Tep = "data/raw/traffic_accidents_part8.csv"; Byte = 45386354; SHA256 = "50B424678C93E9CB8E648F335A35C25CCACF9302F85D7BA42FB319A8AFAE4968" },
+    @{ Tep = "data/raw/thoi_tiet_nyc_utc_v2.json"; Byte = 23566283; SHA256 = "A4C5F19F1AB9C91AA75BFD54EA78113A6C98CBEA57A6852D73E73238A8784995" },
+    @{ Tep = "data/external/borough_boundaries.geojson"; Byte = 143529; SHA256 = "97078B81A8AA677E5192545D4BFFF471C8A7358C72554B69049A0DBF836A7CC9" }
+)
+foreach ($m in $mong_doi) {
+    if (-not (Test-Path $m.Tep)) { Write-Host ("THIEU {0}" -f $m.Tep); continue }
+    $f = Get-Item $m.Tep
+    $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash
+    $dung = ($f.Length -eq $m.Byte) -and ($h -eq $m.SHA256)
+    Write-Host ("{0,-5} {1}" -f $(if ($dung) { "KHOP" } else { "SAI" }), $m.Tep)
+}
 ```
 
-Nếu kích thước hoặc mã băm không khớp, cần tải lại phiên bản đúng từ thư mục dữ liệu của nhóm trước khi chạy.
+Mọi dòng in `KHOP` là dữ liệu đúng phiên bản đã dùng. Nếu có dòng `SAI` hoặc `THIEU`, clone lại kho hoặc tải lại tệp tương ứng. Nếu mã băm lệch do kiểu xuống dòng (CRLF/LF) khi clone trên hệ điều hành khác Windows, nội dung dữ liệu vẫn giống nhau; khi đó đối chiếu số dòng thay cho mã băm.
 
-## 4. Cấu trúc thư mục sau khi tải
+## 4. Cấu trúc thư mục
+
+Sau khi clone:
 
 ```text
 data/
 ├── raw/
 │   ├── CACH_LAY_DU_LIEU.md
-│   ├── traffic_accidents.csv
-│   ├── thoi_tiet_nyc_utc_v2.json
-│   └── thoi_tiet_nyc_hourly.json  (không bắt buộc)
+│   ├── traffic_accidents_part1.csv
+│   ├── ...
+│   ├── traffic_accidents_part8.csv
+│   └── thoi_tiet_nyc_utc_v2.json
 ├── external/
 │   └── borough_boundaries.geojson
+```
+
+Sau lần chạy `chay.py` đầu tiên, có thêm:
+
+```text
+data/
+├── raw/
+│   └── traffic_accidents.csv      (ghép từ 8 phần, không đưa lên Git)
 ├── interim/
 └── processed/
 ```
 
-Các thư mục `interim/` và `processed/` chứa dữ liệu sinh ra từ chương trình, không phải dữ liệu đầu vào cần tải.
+Các thư mục `interim/` và `processed/` chứa dữ liệu sinh ra từ chương trình, không phải dữ liệu đầu vào.
+
+**Cách ghép 8 phần.** Hàm `ghep_du_lieu_tai_nan` trong `chay.py` sắp xếp các phần theo số thứ tự, giữ dòng tiêu đề của phần 1 và bỏ dòng tiêu đề của các phần sau. Cần còn trống ít nhất 1 GB ổ đĩa. Nếu muốn ghép thủ công bằng Python:
+
+```python
+import glob
+import pandas as pd
+
+cac_phan = sorted(
+    glob.glob("data/raw/traffic_accidents_part*.csv"),
+    key=lambda p: int(p.rsplit("part", 1)[-1].split(".")[0]),
+)
+df = pd.concat((pd.read_csv(f) for f in cac_phan), ignore_index=True)
+print(len(df))  # 2301644
+```
 
 ## 5. Kiểm thử và tái lập kết quả
 
@@ -90,7 +139,7 @@ py -m venv .venv
 
 Kết quả được lưu trong `ket_qua/`. Đối chiếu các số liệu trong `ket_qua/tom_tat.json` với báo cáo và trình chiếu.
 
-Chương trình sử dụng cấu hình tập trung trong `cau_hinh.yaml`, với seed bằng 42. Nếu thiếu phiên bản thời tiết UTC v2, chương trình hỗ trợ tải từ Open-Meteo khi có kết nối mạng. Tuy nhiên, để tái lập đúng kết quả đã nộp, cần ưu tiên sử dụng tệp đã chia sẻ của nhóm và kiểm tra mã SHA-256; dữ liệu tải lại từ API có thể khác phiên bản ban đầu.
+Chương trình sử dụng cấu hình tập trung trong `cau_hinh.yaml`, với seed bằng 42. Nếu thiếu phiên bản thời tiết UTC v2, chương trình hỗ trợ tải từ Open-Meteo khi có kết nối mạng. Tuy nhiên, để tái lập đúng kết quả đã nộp, cần ưu tiên sử dụng tệp đã có trong kho và kiểm tra mã SHA-256 ở mục 3; dữ liệu tải lại từ API có thể khác phiên bản ban đầu.
 
 ## 6. Ghi nhận nguồn và điều kiện sử dụng
 
@@ -98,4 +147,4 @@ Chương trình sử dụng cấu hình tập trung trong `cau_hinh.yaml`, với
 - Dữ liệu thời tiết: Open-Meteo Historical Weather API, CC BY 4.0 theo báo cáo; ghi nhận nguồn và mô tả các thay đổi khi xử lý dữ liệu.
 - Dữ liệu ranh giới quận: NYC Borough Boundaries; báo cáo không công bố giấy phép cụ thể. Tuân thủ điều khoản của nguồn cung cấp.
 
-Dữ liệu được sử dụng phục vụ mục đích học thuật. Các tệp đầu vào được giữ nguyên; quá trình làm sạch và tích hợp thực hiện bằng mã của dự án.
+Dữ liệu được sử dụng phục vụ mục đích học thuật. Các tệp đầu vào được giữ nguyên; quá trình làm sạch và tích hợp thực hiện bằng mã của dự án. Việc chia `traffic_accidents.csv` thành 8 phần chỉ nhằm tuân thủ giới hạn dung lượng của GitHub.
