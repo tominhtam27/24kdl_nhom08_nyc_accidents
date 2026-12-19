@@ -31,8 +31,8 @@ Phạm vi: năm quận Manhattan, Brooklyn, Queens, Bronx và Staten Island, t�
 
 | Dữ liệu | Tệp | Số dòng | Nguồn | Giấy phép |
 |---|---|---:|---|---|
-| Tai nạn giao thông NYC (29 cột) | `data/raw/traffic_accidents.csv` | 2.301.644 | [Hugging Face](https://huggingface.co/datasets/pavan-data-lab/nyc-traffic-accidents) (bản sao của [NYC Open Data – Motor Vehicle Collisions – Crashes](https://data.cityofnewyork.us/d/h9gi-nx95)) | Dữ liệu mở của thành phố New York, dùng theo [Điều khoản sử dụng NYC Open Data](https://opendata.cityofnewyork.us/overview/#termsofuse); bản sao Hugging Face không nêu giấy phép riêng |
-| Thời tiết theo giờ – bản ban đầu | `data/raw/thoi_tiet_nyc_hourly.json` | 627.840 | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | CC BY 4.0 |
+| Tai nạn giao thông NYC (29 cột) | `data/raw/traffic_accidents_part1.csv` … `part8.csv` (chia từ `traffic_accidents.csv` vì GitHub giới hạn 100 MB mỗi tệp; `chay.py` tự ghép lại thành `traffic_accidents.csv`) | 2.301.644 (tổng 8 phần) | [Hugging Face](https://huggingface.co/datasets/pavan-data-lab/nyc-traffic-accidents) (bản sao của [NYC Open Data – Motor Vehicle Collisions – Crashes](https://data.cityofnewyork.us/d/h9gi-nx95)) | Dữ liệu mở của thành phố New York, dùng theo [Điều khoản sử dụng NYC Open Data](https://opendata.cityofnewyork.us/overview/#termsofuse); bản sao Hugging Face không nêu giấy phép riêng |
+| Thời tiết theo giờ – bản ban đầu | `thoi_tiet_nyc_hourly.json` (tệp đã tải về máy, không đưa lên Git và không dùng trong quá trình chạy) | 627.840 | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | CC BY 4.0 |
 | Thời tiết theo giờ – bản UTC v2 (dùng để tích hợp) | `data/raw/thoi_tiet_nyc_utc_v2.json` | 627.840 | Open-Meteo Historical Weather API | CC BY 4.0 |
 | Ranh giới 5 quận | `data/external/borough_boundaries.geojson` | 5 | [NYC Borough Boundaries](https://data.cityofnewyork.us/d/wh2p-dxnf) | Dữ liệu mở của thành phố New York, dùng theo Điều khoản sử dụng NYC Open Data |
 
@@ -47,7 +47,13 @@ Phạm vi: năm quận Manhattan, Brooklyn, Queens, Bronx và Staten Island, t�
 
 ## Cach chay
 
-**1. Lấy dữ liệu thô** từ [Google Drive của nhóm](https://drive.google.com/drive/folders/1TzViYZq862PsWG7_atoi7QqYf-_zFkL7?usp=sharing), giữ nguyên tên tệp, đặt `traffic_accidents.csv`, `thoi_tiet_nyc_hourly.json`, `thoi_tiet_nyc_utc_v2.json` vào `data/raw/` và `borough_boundaries.geojson` vào `data/external/`. Dung lượng và SHA-256 từng tệp ghi trong `data/raw/CACH_LAY_DU_LIEU.md`.
+**1. Dữ liệu đã có sẵn trong kho, không cần tải thêm.** Sau khi clone, các tệp đầu vào nằm ở:
+
+- `data/raw/traffic_accidents_part1.csv` … `traffic_accidents_part8.csv`: dữ liệu tai nạn giao thông, đã chia thành 8 phần vì GitHub giới hạn 100 MB mỗi tệp (xem mục *Dữ liệu tai nạn chia nhiều phần* bên dưới).
+- `data/raw/thoi_tiet_nyc_utc_v2.json`: dữ liệu thời tiết theo giờ (UTC) dùng cho phân tích.
+- `data/external/borough_boundaries.geojson`: ranh giới các quận.
+
+Dung lượng và SHA-256 của tệp gốc ghi trong `data/raw/CACH_LAY_DU_LIEU.md`. Bản dữ liệu gốc đầy đủ vẫn có trên [Google Drive của nhóm](https://drive.google.com/drive/folders/1TzViYZq862PsWG7_atoi7QqYf-_zFkL7?usp=sharing) để đối chiếu.
 
 **2. Tạo môi trường ảo, cài thư viện, chạy toàn bộ và kiểm thử** (Windows PowerShell, chạy tại thư mục gốc kho):
 
@@ -58,6 +64,8 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
+Lần chạy đầu tiên, giai đoạn `nap` tự ghép 8 phần thành `data/raw/traffic_accidents.csv` (khoảng 500 MB, mất vài chục giây; cần còn trống ít nhất 1 GB ổ đĩa). Từ lần sau, tệp đã có nên bước ghép được bỏ qua.
+
 Chạy từng giai đoạn (mỗi giai đoạn in một dòng dạng `[xong] nap` và ghi chi tiết vào `ket_qua/nhat_ky.log`):
 
 ```powershell
@@ -67,10 +75,20 @@ Chạy từng giai đoạn (mỗi giai đoạn in một dòng dạng `[xong] nap
 .\.venv\Scripts\python.exe chay.py --giai-doan bieu-do
 ```
 
+**3. Chạy notebook** (`notebooks/`): chạy `chay.py --giai-doan nap` một lần trước để có `data/raw/traffic_accidents.csv`, sau đó mở notebook bằng môi trường `.venv` và chọn *Run All*.
+
 - Mọi đường dẫn, ngưỡng thời tiết, ngưỡng 12 quận–giờ, DPI và seed (`42`) nằm trong `cau_hinh.yaml`; đổi tham số không cần mở tệp `.py`.
 - Chương trình chạy offline khi đã có đủ dữ liệu trong `data/raw/` và `data/external/`; các tệp trong `data/interim/`, `data/processed/` và `ket_qua/` đều sinh ra từ mã.
 - Kiểm thử không cần mạng và không cần tệp trong `data/`: 110/110 ca kiểm thử thành công.
 - Nếu thiếu tệp thời tiết, giai đoạn `nap` tự tải từ Open-Meteo (cần mạng, chỉ lần đầu). Dữ liệu được tải theo từng năm và lưu cache tại `data/interim/open_meteo/`; `data/raw/` chỉ chứa tệp thời tiết cuối cùng, không ghi đè tệp đã có.
+
+## Du lieu tai nan chia nhieu phan
+
+Tệp gốc `traffic_accidents.csv` nặng hơn 500 MB, vượt giới hạn 100 MB mỗi tệp của GitHub, nên được chia bằng pandas thành `traffic_accidents_part1.csv` … `traffic_accidents_part8.csv` (mỗi phần có dòng tiêu đề riêng, khoảng 300.000 dòng, 43–65 MB).
+
+- Khi chạy `chay.py`, hàm `ghep_du_lieu_tai_nan` tự ghép các phần theo thứ tự thành `data/raw/traffic_accidents.csv` nếu tệp này chưa có (chỉ giữ một dòng tiêu đề).
+- Tệp ghép được `.gitignore` loại, không đưa lên Git; các phần `part*` mới là bản lưu trong kho.
+- Nội dung tương đương tệp gốc; chỉ khác cách pandas viết số thực và dấu nháy nên dung lượng nhỏ hơn.
 
 ## Cau truc thu muc
 
@@ -85,10 +103,13 @@ Chạy từng giai đoạn (mỗi giai đoạn in một dòng dạng `[xong] nap
 |-- .gitignore
 |-- data/
 |   |-- raw/                  # dữ liệu gốc, chỉ đọc (kèm CACH_LAY_DU_LIEU.md: đường dẫn tải, dung lượng, SHA-256)
-|   |-- external/             # ranh giới quận (GeoJSON)
-|   |-- interim/              # dữ liệu trung gian, sinh từ mã
+|   |   |-- traffic_accidents_part1.csv ... part8.csv   # tai nạn, chia 8 phần
+|   |   |-- thoi_tiet_nyc_utc_v2.json                   # thời tiết theo giờ (UTC), dùng trong phân tích
+|   |   `-- CACH_LAY_DU_LIEU.md
+|   |-- external/             # ranh giới quận (borough_boundaries.geojson)
+|   |-- interim/              # dữ liệu trung gian, sinh từ mã (không đưa lên Git)
 |   |   `-- open_meteo/       # cache thời tiết tải từ Open-Meteo, mỗi năm một tệp
-|   `-- processed/            # dữ liệu sạch cho khâu phân tích
+|   `-- processed/            # dữ liệu sạch cho khâu phân tích (không đưa lên Git)
 |-- src/
 |   `-- nyc_tai_nan/
 |       |-- __init__.py       # xuất 6 hàm công khai
@@ -117,7 +138,7 @@ Chạy từng giai đoạn (mỗi giai đoạn in một dòng dạng `[xong] nap
     `-- tu_dien_du_lieu.md    # ý nghĩa, đơn vị, miền giá trị từng cột
 ```
 
-`data/`, `.venv/`, `__pycache__/` và `ket_qua/` được loại bởi `.gitignore`.
+`data/raw/` và `data/external/` được đưa lên Git. `data/interim/`, `data/processed/`, `.venv/`, `__pycache__/`, `ket_qua/` và tệp ghép `data/raw/traffic_accidents.csv` được loại bởi `.gitignore`.
 
 ## Danh sach lop
 
