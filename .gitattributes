@@ -1,0 +1,2 @@
+# Giữ nguyên kiểu xuống dòng LF của dữ liệu GeoJSON để kiểm tra SHA-256
+data/external/borough_boundaries.geojson text eol=lf
