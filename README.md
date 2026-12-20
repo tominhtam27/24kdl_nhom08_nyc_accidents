@@ -33,7 +33,7 @@ Phạm vi: năm quận Manhattan, Brooklyn, Queens, Bronx và Staten Island, t�
 |---|---|---:|---|---|
 | Tai nạn giao thông NYC (29 cột) | `data/raw/traffic_accidents_part1.csv` … `part8.csv` (chia từ `traffic_accidents.csv` vì GitHub giới hạn 100 MB mỗi tệp; `chay.py` tự ghép lại thành `traffic_accidents.csv`) | 2.301.644 (tổng 8 phần) | [Hugging Face](https://huggingface.co/datasets/pavan-data-lab/nyc-traffic-accidents) (bản sao của [NYC Open Data – Motor Vehicle Collisions – Crashes](https://data.cityofnewyork.us/d/h9gi-nx95)) | Dữ liệu mở của thành phố New York, dùng theo [Điều khoản sử dụng NYC Open Data](https://opendata.cityofnewyork.us/overview/#termsofuse); bản sao Hugging Face không nêu giấy phép riêng |
 | Thời tiết theo giờ – bản UTC | `data/raw/thoi_tiet_nyc_utc_v2.json` | 627.840 | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | CC BY 4.0 |
-| Ranh giới 5 quận | `data/external/borough_boundaries.geojson` | 5 | [NYC Borough Boundaries](https://data.cityofnewyork.us/d/wh2p-dxnf) | Dữ liệu mở của thành phố New York, dùng theo Điều khoản sử dụng NYC Open Data |
+| Ranh giới 5 quận | `data/external/borough_boundaries.geojson` | 5 | [NYC Borough Boundaries](https://data.cityofnewyork.us/d/wh2p-dxnf) | Dữ liệu mở của thành phố New York, dùng theo [Điều khoản sử dụng NYC Open Data](https://opendata.cityofnewyork.us/overview/#termsofuse) |
 
 - Thời tiết lấy tại một điểm đại diện cho mỗi quận (125.568 giờ mỗi quận, 13 cột sau khi nạp).
 - GeoJSON dùng để khôi phục tên quận từ tọa độ.
