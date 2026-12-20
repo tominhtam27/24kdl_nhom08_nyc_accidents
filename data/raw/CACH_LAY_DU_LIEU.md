@@ -82,7 +82,11 @@ foreach ($m in $mong_doi) {
 }
 ```
 
-Mọi dòng in `KHOP` là dữ liệu đúng phiên bản đã dùng. Nếu có dòng `SAI` hoặc `THIEU`, clone lại kho hoặc tải lại tệp tương ứng. Nếu mã băm lệch do kiểu xuống dòng (CRLF/LF) khi clone trên hệ điều hành khác Windows, nội dung dữ liệu vẫn giống nhau; khi đó đối chiếu số dòng thay cho mã băm.
+Mọi dòng in `KHOP` cho biết tệp có dung lượng và mã SHA-256 đúng với phiên bản dữ liệu đã sử dụng trong đồ án. Nếu có dòng `THIEU`, kiểm tra lại sự tồn tại và đường dẫn của tệp. Nếu có dòng `SAI`, cần kiểm tra nguyên nhân trước khi thay thế dữ liệu.
+
+Riêng tệp `borough_boundaries.geojson`, kho sử dụng `.gitattributes` để cố định kiểu xuống dòng LF, tránh sai lệch mã SHA-256 do Git tự động chuyển đổi ký tự xuống dòng trên các hệ điều hành khác nhau.
+
+Đối với các bản clone trước khi bổ sung `.gitattributes`, nếu mã băm không khớp, có thể kiểm tra lại sau khi chuẩn hóa CRLF thành LF trong bộ nhớ. Nếu cả dung lượng và mã SHA-256 sau khi chuẩn hóa đều khớp với bảng trên thì nội dung tệp không bị thay đổi ngoài kiểu xuống dòng.
 
 ## 4. Cấu trúc thư mục
 
