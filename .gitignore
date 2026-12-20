@@ -1,6 +1,10 @@
 data/*
 !data/raw/
 !data/external/
+!data/interim/
+data/interim/*
+!data/interim/.gitkeep
+data/raw/traffic_accidents.csv
 .venv/
 __pycache__/
 ket_qua/
@@ -10,4 +14,3 @@ ket_qua/
 .vscode/
 .idea/
 .DS_Store
-data/raw/traffic_accidents.csv

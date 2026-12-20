@@ -11,7 +11,8 @@ Chay tu thu muc goc repository (PowerShell):
 Moi giai doan:
     nap        tai thoi tiet vao data/raw neu chua co, roi doc va kiem tra
                data/raw, data/external (khong ghi de tep da co)
-    lam-sach   nap, lam sach, ghep, tao bang quan-gio -> data/processed/bang_quan_gio.csv
+    lam-sach   nap, lam sach, ghep, luu data/interim/tai_nan_thoi_tiet.parquet,
+                tao bang quan-gio -> data/processed/bang_phan_tich.csv
     phan-tich  doc bang quan-gio -> ket_qua/bang/*.csv, ket_qua/tom_tat.json
     bieu-do    doc bang quan-gio -> ket_qua/hinh/*.png
     tat-ca     chay lan luot ca bon giai doan
@@ -60,7 +61,7 @@ from nyc_tai_nan.phan_tich import TongHopThoiTiet, tong_hop, tra_loi_cau_hoi  # 
 logger = logging.getLogger("chay")
 
 CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
-TEN_BANG_QUAN_GIO = "bang_quan_gio.csv"
+TEN_BANG_QUAN_GIO = "bang_phan_tich.csv"
 TEN_SO_LIEU_LAM_SACH = "so_lieu_lam_sach.json"
 THU_MUC_HINH = "hinh"  # ket_qua/hinh: cac tep png
 THU_MUC_BANG = "bang"  # ket_qua/bang: bang so lieu va bao cao kiem tra
@@ -463,12 +464,22 @@ def _nap(cfg: CauHinh, thu_muc_raw: Path, thu_muc_interim: Path) -> object:
 def _lam_sach(
     cfg: CauHinh,
     du_lieu_tho: object,
+    thu_muc_interim: Path,
     thu_muc_bang: Path,
     tep_quan_gio: Path,
 ) -> pd.DataFrame:
     """Lam sach, ghep, tao bang quan-gio; ghi so lieu cho tom_tat.json."""
     bo_lam_sach = LamSachDuLieu(cfg)
     df_ghep = bo_lam_sach.xu_ly(du_lieu_tho)
+
+    # Luu file ghep tai nan + thoi tiet (truoc khi tao bang phan tich) vao interim.
+    thu_muc_interim.mkdir(parents=True, exist_ok=True)
+    df_luu = df_ghep
+    if "_merge" in df_luu:
+        df_luu = df_luu.assign(_merge=df_luu["_merge"].astype(str))  # chi doi tren ban sao
+    df_luu.to_csv(thu_muc_interim / "tai_nan_thoi_tiet.csv", index=False, encoding="utf-8-sig")
+    del df_luu
+
     thong_ke = bo_lam_sach.thong_ke(du_lieu_tho, df_ghep)
     logger.info("Thong ke lam sach: %s", thong_ke)
     _ghi_json(thu_muc_bang / "thong_ke_lam_sach.json", thong_ke)
@@ -551,7 +562,8 @@ def chay(cfg: CauHinh, giai_doan: str, t_bat_dau: float) -> None:
     thu_muc_bang = thu_muc_ket_qua / THU_MUC_BANG
     tep_quan_gio = thu_muc_processed / TEN_BANG_QUAN_GIO
     # Git khong luu thu muc rong: tu tao de chay duoc tren may moi.
-    for thu_muc in (thu_muc_ket_qua, thu_muc_hinh, thu_muc_bang, thu_muc_processed):
+    for thu_muc in (thu_muc_ket_qua, thu_muc_hinh, thu_muc_bang, thu_muc_interim,
+                    thu_muc_processed):
         thu_muc.mkdir(parents=True, exist_ok=True)
 
     tat_ca = giai_doan == "tat-ca"
@@ -566,7 +578,9 @@ def chay(cfg: CauHinh, giai_doan: str, t_bat_dau: float) -> None:
 
     if giai_doan == "lam-sach" or tat_ca:
         with _DongHo("Lam sach, ghep, tao bang quan-gio"):
-            bang_phan_tich = _lam_sach(cfg, du_lieu_tho, thu_muc_bang, tep_quan_gio)
+            bang_phan_tich = _lam_sach(
+                cfg, du_lieu_tho, thu_muc_interim, thu_muc_bang, tep_quan_gio
+            )
         du_lieu_tho = None  # giai phong bo nho
         _bao_xong("lam-sach")
 
