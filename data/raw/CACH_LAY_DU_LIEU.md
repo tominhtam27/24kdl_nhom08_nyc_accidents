@@ -21,6 +21,10 @@ Bản dữ liệu gốc đầy đủ của nhóm vẫn có trên Google Drive đ
 | `thoi_tiet_nyc_utc_v2.json` | `data/raw/` (trong kho Git) | Thời tiết theo giờ của 5 quận; [Open-Meteo Historical Weather API](https://open-meteo.com/), thời gian Unix timestamp quy về UTC | Bắt buộc; phiên bản dùng để tích hợp và phân tích |
 | `borough_boundaries.geojson` | `data/external/` (trong kho Git) | Ranh giới hành chính của 5 quận NYC | Bắt buộc; khôi phục thông tin quận từ tọa độ |
 | `thoi_tiet_nyc_hourly.json` | Chỉ có trên Google Drive, không đưa lên Git | Phiên bản dữ liệu thời tiết ban đầu từ Open-Meteo | Đối chiếu, lưu trữ; không cần cho lần chạy chính thức |
+| `open_meteo/` (mỗi năm một tệp JSON) | `data/interim/` (sinh ra khi phải tải thời tiết, không đưa lên Git) | Bộ nhớ đệm (cache) dữ liệu tải từ Open-Meteo; chỉ có khi thiếu `thoi_tiet_nyc_utc_v2.json` | Không bắt buộc; tự tạo |
+| `tai_nan_thoi_tiet.csv` | `data/interim/` (sinh ra khi chạy giai đoạn `lam-sach`, không đưa lên Git) | Dữ liệu tai nạn đã làm sạch và ghép với thời tiết theo quận–giờ UTC, trước khi tổng hợp thành bảng phân tích | Dữ liệu trung gian; tự tạo |
+
+Tệp `thoi_tiet_nyc_utc.json` (bản UTC đầu tiên, không có hậu tố `v2`) đã được gỡ khỏi kho vì chương trình không còn sử dụng; chỉ dùng bản `v2`.
 
 Phạm vi nghiên cứu: từ 01/07/2012 đến hết 27/10/2026 theo giờ địa phương New York (`America/New_York`), gồm Manhattan, Brooklyn, Queens, Bronx và Staten Island.
 
@@ -111,10 +115,14 @@ data/
 ├── raw/
 │   └── traffic_accidents.csv      (ghép từ 8 phần, không đưa lên Git)
 ├── interim/
+│   ├── .gitkeep                   (giữ thư mục khi clone; đưa lên Git)
+│   ├── open_meteo/                (cache thời tiết, chỉ có khi phải tải từ API)
+│   └── tai_nan_thoi_tiet.csv      (tai nạn đã ghép thời tiết, giai đoạn lam-sach)
 └── processed/
+    └── bang_quan_gio.csv          (bảng quận–giờ dùng cho phân tích)
 ```
 
-Các thư mục `interim/` và `processed/` chứa dữ liệu sinh ra từ chương trình, không phải dữ liệu đầu vào.
+Các thư mục `interim/` và `processed/` chứa dữ liệu sinh ra từ chương trình, không phải dữ liệu đầu vào. Ngoài `data/interim/.gitkeep`, mọi tệp trong hai thư mục này đều bị `.gitignore` loại nên không đưa lên Git. `data/raw/` giữ nguyên là dữ liệu gốc, chỉ đọc; riêng `traffic_accidents.csv` là bản dựng lại từ 8 phần nên không được theo dõi bởi Git.
 
 **Cách ghép 8 phần.** Hàm `ghep_du_lieu_tai_nan` trong `chay.py` sắp xếp các phần theo số thứ tự, giữ dòng tiêu đề của phần 1 và bỏ dòng tiêu đề của các phần sau. Cần còn trống ít nhất 1 GB ổ đĩa. Nếu muốn ghép thủ công bằng Python:
 
@@ -141,9 +149,9 @@ py -m venv .venv
 .\.venv\Scripts\python.exe chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
 
-Kết quả được lưu trong `ket_qua/`. Đối chiếu các số liệu trong `ket_qua/tom_tat.json` với báo cáo và trình chiếu.
+Kết quả được lưu trong `ket_qua/`; dữ liệu trung gian nằm ở `data/interim/`, bảng phân tích nằm ở `data/processed/`. Đối chiếu các số liệu trong `ket_qua/tom_tat.json` với báo cáo và trình chiếu.
 
-Chương trình sử dụng cấu hình tập trung trong `cau_hinh.yaml`, với seed bằng 42. Nếu thiếu phiên bản thời tiết UTC v2, chương trình hỗ trợ tải từ Open-Meteo khi có kết nối mạng. Tuy nhiên, để tái lập đúng kết quả đã nộp, cần ưu tiên sử dụng tệp đã có trong kho và kiểm tra mã SHA-256 ở mục 3; dữ liệu tải lại từ API có thể khác phiên bản ban đầu.
+Chương trình sử dụng cấu hình tập trung trong `cau_hinh.yaml`, với seed bằng 42. Nếu thiếu phiên bản thời tiết UTC v2, giai đoạn `nap` tự tải từ Open-Meteo khi có kết nối mạng (lưu cache theo năm tại `data/interim/open_meteo/`, rồi ghi tệp cuối cùng vào `data/raw/`). Khi đã có `thoi_tiet_nyc_utc_v2.json` trong `data/raw/` (như sau khi clone), chương trình không gọi API và chạy được hoàn toàn offline. Tuy nhiên, để tái lập đúng kết quả đã nộp, cần ưu tiên sử dụng tệp đã có trong kho và kiểm tra mã SHA-256 ở mục 3; dữ liệu tải lại từ API có thể khác phiên bản ban đầu.
 
 ## 6. Ghi nhận nguồn và điều kiện sử dụng
 
