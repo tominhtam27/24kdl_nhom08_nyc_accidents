@@ -6,15 +6,21 @@
 
 ## 1. Thông tin chung
 
-- Nguồn dữ liệu tai nạn: Bộ dữ liệu tai nạn giao thông NYC được tải từ Hugging Face, lưu dưới dạng tệp `traffic_accidents.csv`. Dữ liệu có nguồn gốc từ NYC Open Data và được sử dụng thông qua bản sao lưu trữ trên Hugging Face.
-- Nguồn dữ liệu thời tiết: Open-Meteo Historical Weather API.
-- Nguồn dữ liệu ranh giới hành chính: NYC Department of City Planning.
-- Phạm vi thời gian: 2012-07-01 đến 2026-10-27 (bao gồm cả hai ngày), tính theo giờ địa phương New York (America/New_York).
+### 1.1. Nguồn và phạm vi dữ liệu
+
+| Dữ liệu | Tệp | Nguồn | Kích thước sau nạp |
+|---|---|---|---|
+| Tai nạn giao thông | `traffic_accidents.csv` | Hugging Face (nguồn gốc: NYPD – NYC Open Data) | 2.301.644 × 29 |
+| Thời tiết | `thoi_tiet_nyc_utc_v2.json` | Open-Meteo Historical Weather API | 627.840 × 13 |
+| Ranh giới hành chính | `borough_boundaries.geojson` | NYC Department of City Planning | 5 đối tượng địa lý |
+
+- Phạm vi thời gian: 2012-07-01 đến hết 2026-10-27,
+  theo giờ địa phương New York (`America/New_York`).
 - Phạm vi địa lý: năm quận của New York City.
-- Khóa ghép dữ liệu: quận và giờ UTC.
+- Khóa ghép dữ liệu: `nguon_thoi_tiet`, `gio_utc`.
 - Đơn vị quan sát của bảng phân tích: quận – giờ.
 
-### 1.1. Đơn vị quan sát
+### 1.2. Đơn vị quan sát
 
 | Bảng dữ liệu | Đơn vị quan sát |
 |---|---|
@@ -23,7 +29,7 @@
 | Dữ liệu sau ghép | Một vụ tai nạn kèm thông tin thời tiết tương ứng |
 | Dữ liệu phân tích | Một quận tại một giờ |
 
-### 1.2. Quy ước
+### 1.3. Quy ước
 
 - `NA`, `NaN`, `None`: giá trị thiếu.
 - `NaT`: giá trị thời gian thiếu hoặc không hợp lệ.
@@ -42,43 +48,22 @@ Danh mục quận hợp lệ gồm:
 - `QUEENS`
 - `STATEN ISLAND`
 
-### 1.3. Siêu dữ liệu nguồn
+### 1.4. Dữ liệu tham chiếu ranh giới hành chính
 
-| Thông tin | Dữ liệu tai nạn | Dữ liệu thời tiết |
-|---|---|---|
-| Nguồn cung cấp | Hugging Face | Open-Meteo Historical Weather API |
-| URL bộ dữ liệu hoặc API | Chưa ghi nhận | https://archive-api.open-meteo.com/v1/archive |
-| Phiên bản bộ dữ liệu | Chưa ghi nhận | Chưa ghi nhận |
-| Tệp dữ liệu | `traffic_accidents.csv` | `thoi_tiet_nyc_utc_v2.json` |
-| Định dạng | CSV | JSON |
-| Thư mục lưu trữ | `data/raw/` | `data/raw/` |
-| Ngày tải dữ liệu | Chưa ghi nhận | Chưa ghi nhận |
-| Ngày truy vấn API | Không áp dụng | Chưa ghi nhận |
-| Thời gian tạo tệp | Chưa ghi nhận | Chưa ghi nhận |
-| Mã băm SHA-256 | Chưa ghi nhận | Chưa ghi nhận |
-| Số dòng trước làm sạch | 2.301.644 | 627.840 |
-| Số cột sau nạp | 29 | 13 |
-| Số dòng sau làm sạch | 2.301.644 | 627.840 |
-| Số dòng bị loại khi làm sạch | 0 | 0 |
-| Đơn vị quan sát | Vụ tai nạn | Quận – giờ |
+**Tệp nguồn:** `data/external/borough_boundaries.geojson`.
 
-### 1.4. Siêu dữ liệu xử lý
+Dữ liệu gồm 5 đối tượng địa lý và 9 trường thông tin,
+tương ứng với năm quận NYC. Hai trường được sử dụng
+trong quá trình làm sạch gồm:
 
-| Thông tin | Giá trị |
-|---|---|
-| Tệp cấu hình | `cau_hinh.yaml` |
-| Phiên bản cấu hình hoặc mã commit Git | Chưa ghi nhận |
-| Thời gian chạy chương trình | Chưa ghi nhận |
-| Số vụ tai nạn sau ghép | 2.301.644 |
-| Số vụ đóng góp vào bảng phân tích | 2.097.494 |
-| Số vụ không đóng góp vào bảng phân tích | 204.150 |
-| Tỷ lệ vụ không đóng góp vào bảng phân tích | 8,87% |
-| Số dòng bảng phân tích quận – giờ | 627.840 |
-| Số quận – giờ không có vụ tai nạn được ghi nhận trong bảng phân tích | 126.965 |
+| Tên trường | Kiểu dữ liệu | Ý nghĩa | Đơn vị / Định dạng | Miền giá trị |
+|---|---|---|---|---|
+| `boroname` | Chuỗi | Tên quận hành chính | — | Năm quận NYC |
+| `geometry` | MultiPolygon | Hình học ranh giới quận | Tọa độ kinh độ, vĩ độ | Hình học hợp lệ, không rỗng |
 
-Dữ liệu thô được giữ nguyên trong quá trình xử lý.
-
-Các vụ tai nạn không đóng góp vào bảng phân tích do thiếu khóa ghép hợp lệ vẫn được giữ trong bảng tai nạn chi tiết. Đây không phải là các bản ghi bị xóa khỏi dữ liệu thô.
+Các thuộc tính không sử dụng gồm:
+`:id`, `:version`, `:created_at`, `:updated_at`,
+`borocode`, `shape_area`, `shape_leng`.
 
 ## 2. Dữ liệu tai nạn giao thông
 
@@ -223,7 +208,15 @@ Cột `borough` của bảng thời tiết được đổi thành `nguon_thoi_ti
 
 ### 4.2. Các cột thời gian và thông tin ghép
 
-### Quy ước xử lý thời gian
+| Tên cột | Kiểu dữ liệu | Ý nghĩa | Đơn vị / Định dạng | Miền giá trị |
+|---|---|---|---|---|
+| `thoi_gian_dia_phuong` | Datetime không gắn múi giờ | Thời điểm xảy ra tai nạn theo giờ địa phương New York | YYYY-MM-DD HH:MM:SS | Thời điểm hợp lệ hoặc NaT |
+| `gio_utc` | Datetime có múi giờ UTC | Thời điểm đầu giờ dùng để ghép dữ liệu | Giờ UTC | Mốc đầu giờ hợp lệ hoặc NaT |
+| `nguon_thoi_tiet` | Chuỗi | Quận đại diện dùng để ghép thời tiết | — | Năm quận NYC hoặc NA |
+| `nhom_thoi_tiet` | Chuỗi | Nhóm điều kiện thời tiết | — | Các nhóm quy định tại mục 5 |
+| `_merge` | Category | Trạng thái ghép dữ liệu | — | `both`, `left_only` |
+
+#### Quy ước xử lý thời gian
 
 - Ngày và giờ tai nạn được kết hợp thành thời gian địa phương New York.
 - Thời gian địa phương được gắn múi giờ `America/New_York`, chuyển sang UTC và làm tròn xuống đầu giờ.
@@ -312,7 +305,7 @@ Giá trị `right_only` không xuất hiện trong kết quả ghép trái, mặ
 | `Mua_vua` | Mưa vừa | Tuyết = 0 và 2,5 < lượng mưa ≤ 7,5 mm |
 | `Mua_nhe` | Mưa nhẹ | Tuyết = 0 và 0 < lượng mưa ≤ 2,5 mm |
 | `Sau_mua` | Điều kiện sau mưa hoặc tuyết | Mưa và tuyết hiện tại bằng 0; giờ trước tại cùng quận có mưa hoặc tuyết |
-| `Kho_rao` | Điều kiện khô ráo | Mưa và tuyết hiện tại bằng 0; thỏa quy tắc lịch sử khô trong cấu hình |
+| `Kho_rao` | Điều kiện khô ráo | Mưa và tuyết hiện tại bằng 0; không thỏa điều kiện `Sau_mua` |
 | `KHONG_XAC_DINH` | Không xác định được nhóm thời tiết | Không đủ căn cứ phân loại |
 
 ### 5.1. Thứ tự ưu tiên phân loại
@@ -338,13 +331,15 @@ Các ngưỡng và quy tắc phân loại được xác định trong `cau_hinh.
 
 | Nhóm báo cáo | Nhóm thời tiết thành phần |
 |---|---|
-| `Kho_rao` | Kho_rao |
-| `Mua_nhe` | Mua_nhe |
-| `Mua_vua_lon` | Mua_vua, Mua_lon |
-| `Sau_mua` | Sau_mua |
-| `Tuyet_Bang` | Tuyet_Bang |
+| `Kho_rao` | `Kho_rao` |
+| `Mua_nhe` | `Mua_nhe` |
+| `Mua_vua_lon` | `Mua_vua`, `Mua_lon` |
+| `Sau_mua` | `Sau_mua` |
+| `Tuyet` | `Tuyet_Bang` |
 
-Nhóm `Kho_rao` được sử dụng làm nhóm tham chiếu khi so sánh số vụ tai nạn trung bình giữa các điều kiện thời tiết.
+Nhóm `Kho_rao` được sử dụng làm nhóm tham chiếu
+khi so sánh số vụ tai nạn trung bình giữa
+các điều kiện thời tiết.
 
 ### 5.3. Tham số phân loại thời tiết
 
@@ -504,6 +499,7 @@ Các bản ghi tai nạn có cùng quận và cùng giờ không được xem l�
 | Thiếu quận nhưng có tọa độ hợp lệ | Khôi phục nếu xác định được duy nhất một quận từ ranh giới hành chính |
 | Không xác định được quận | Giữ NA |
 | Tọa độ ngoài phạm vi kiểm tra | Chuyển thành phần tọa độ không hợp lệ thành NA |
+| Thiếu ít nhất một thành phần tọa độ | Chuyển `LOCATION` thành NA nếu cột này tồn tại |
 | Thiếu tọa độ nhưng quận hợp lệ | Giữ quận hợp lệ theo cấu hình |
 | Ngày giờ tai nạn không hợp lệ | Chuyển thời gian xử lý tương ứng thành NaT |
 | Giờ địa phương không xác định duy nhất hoặc không tồn tại do DST | Giữ khóa giờ UTC ở trạng thái NaT |
@@ -523,6 +519,8 @@ Các bản ghi tai nạn có cùng quận và cùng giờ không được xem l�
 
 - NYC Open Data. [Motor Vehicle Collisions – Crashes](https://data.cityofnewyork.us/d/h9gi-nx95).
 
+- Hugging Face. [NYC Traffic Accidents](https://huggingface.co/datasets/pavan-data-lab/nyc-traffic-accidents). 
+
 - Open-Meteo. [Historical Weather API – Documentation](https://open-meteo.com/en/docs/historical-weather-api).
 
 - NYC Department of City Planning. [Borough Boundaries (water areas included)](https://data.cityofnewyork.us/d/wh2p-dxnf).
@@ -539,27 +537,3 @@ Các bản ghi tai nạn có cùng quận và cùng giờ không được xem l�
 
 - [Notebook khảo sát dữ liệu ban đầu](https://github.com/tominhtam27/24kdl_nhom08_nyc_accidents/blob/main/notebooks/1.0-khao-sat-ban-dau.ipynb).
 
-## 10. Chữ ký 6 hàm công khai
-
-Các mô-đun của nhóm sử dụng sáu hàm dưới đây theo mục 5.2 của đề.
-
-```python
-from pathlib import Path
-import pandas as pd
-
-# nap.py
-def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame: ...
-
-# lam_sach.py
-def lam_sach(df: pd.DataFrame) -> pd.DataFrame: ...
-
-def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]: ...
-
-# phan_tich.py
-def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame: ...
-
-def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]: ...
-
-# bieu_do.py
-def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]: ...
-```
