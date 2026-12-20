@@ -32,11 +32,10 @@ Phạm vi: năm quận Manhattan, Brooklyn, Queens, Bronx và Staten Island, t�
 | Dữ liệu | Tệp | Số dòng | Nguồn | Giấy phép |
 |---|---|---:|---|---|
 | Tai nạn giao thông NYC (29 cột) | `data/raw/traffic_accidents_part1.csv` … `part8.csv` (chia từ `traffic_accidents.csv` vì GitHub giới hạn 100 MB mỗi tệp; `chay.py` tự ghép lại thành `traffic_accidents.csv`) | 2.301.644 (tổng 8 phần) | [Hugging Face](https://huggingface.co/datasets/pavan-data-lab/nyc-traffic-accidents) (bản sao của [NYC Open Data – Motor Vehicle Collisions – Crashes](https://data.cityofnewyork.us/d/h9gi-nx95)) | Dữ liệu mở của thành phố New York, dùng theo [Điều khoản sử dụng NYC Open Data](https://opendata.cityofnewyork.us/overview/#termsofuse); bản sao Hugging Face không nêu giấy phép riêng |
-| Thời tiết theo giờ – bản ban đầu | `thoi_tiet_nyc_hourly.json` (tệp đã tải về máy, không đưa lên Git và không dùng trong quá trình chạy) | 627.840 | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | CC BY 4.0 |
-| Thời tiết theo giờ – bản UTC v2 (dùng để tích hợp) | `data/raw/thoi_tiet_nyc_utc_v2.json` | 627.840 | Open-Meteo Historical Weather API | CC BY 4.0 |
+| Thời tiết theo giờ – bản UTC | `data/raw/thoi_tiet_nyc_utc_v2.json` | 627.840 | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | CC BY 4.0 |
 | Ranh giới 5 quận | `data/external/borough_boundaries.geojson` | 5 | [NYC Borough Boundaries](https://data.cityofnewyork.us/d/wh2p-dxnf) | Dữ liệu mở của thành phố New York, dùng theo Điều khoản sử dụng NYC Open Data |
 
-- Thời tiết lấy tại một điểm đại diện cho mỗi quận (125.568 giờ mỗi quận, 13 cột sau khi nạp). Bản UTC v2 dùng để tích hợp, không ghi đè bản ban đầu.
+- Thời tiết lấy tại một điểm đại diện cho mỗi quận (125.568 giờ mỗi quận, 13 cột sau khi nạp).
 - GeoJSON dùng để khôi phục tên quận từ tọa độ.
 - Dữ liệu thô giữ nguyên, không sửa. Ý nghĩa, đơn vị và miền giá trị từng cột: [tai_lieu/tu_dien_du_lieu.md](tai_lieu/tu_dien_du_lieu.md).
 - Dữ liệu dùng cho mục đích học tập, ghi nhận nguồn và mô tả các bước biến đổi. Với Open-Meteo (CC BY 4.0), nhóm ghi nhận nguồn và nêu rõ các thay đổi dữ liệu.
@@ -156,7 +155,7 @@ Chương trình gồm 28 lớp. Sáu hàm công khai (`nap_du_lieu`, `lam_sach`,
 | `LamSachThoiTiet` | `lam_sach.py` | Làm sạch dữ liệu thời tiết và phân loại nhóm thời tiết. |
 | `GhepDuLieu` | `lam_sach.py` | Ghép tai nạn với thời tiết theo khóa quận–giờ UTC và thống kê kết quả ghép. |
 | `LamSachDuLieu` | `lam_sach.py` | Tạo và điều phối `LamSachTaiNan`, `LamSachThoiTiet`, `GhepDuLieu` dùng chung một cấu hình. |
-| `TaoBangPhanTich` | `lam_sach.py` | Tổng hợp tai nạn theo quận–giờ trên khung thời tiết và xác định các biến kiểm soát. |
+| `TaoBangPhanTich` | `lam_sach.py` | Xây dựng bảng phân tích quận–giờ, bổ sung các quận–giờ không có vụ ghi nhận và tạo các đặc trưng thời gian. |
 | `TongHopThoiTiet` | `phan_tich.py` | Tính thống kê, số vụ kỳ vọng và mức chênh so với giờ khô để bảng và biểu đồ dùng chung một công thức. |
 | `KetQuaPhanTich` | `phan_tich.py` | Lưu kết quả phân tích, truy xuất theo khóa và chuyển thành từ điển. |
 | `BieuDoCoSo` (trừu tượng) | `bieu_do.py` | Định nghĩa `luu()` dùng chung, gọi `ve()` để lớp con tự vẽ. |
